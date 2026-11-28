@@ -1,0 +1,31 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      // Ctrl+Shift+B: builds, copies the jar into the local runtime, and starts the runtime in this terminal if none is running.
+      // shortcut: runtime pinned to 4.9.22; change the folder name in $m when you move to a newer runtime.
+      // No double quotes in the command on purpose: VS Code passes it to PowerShell unescaped.
+      "label": "Mule: build and deploy",
+      "type": "shell",
+      "command": "$m = Join-Path $env:USERPROFILE 'AnypointCodeBuilder\\runtime\\mule-enterprise-standalone-4.9.22'; mvn clean package -DskipTests; if ($LASTEXITCODE -eq 0) { Copy-Item target\\*-mule-application.jar (Join-Path $m 'apps'); if (Get-Process wrapper-windows-x86-64 -ErrorAction SilentlyContinue) { 'Copied - the running Mule runtime redeploys it in a few seconds.' } else { & (Join-Path $m 'bin\\mule.bat') } }",
+      "options": {
+        "shell": { "executable": "powershell.exe", "args": ["-NoProfile", "-Command"] }
+      },
+      "group": { "kind": "build", "isDefault": true },
+      // 2 instances: the first keeps hosting the runtime, the next one just rebuilds and hot-redeploys
+      "runOptions": { "instanceLimit": 2 },
+      "problemMatcher": []
+    },
+    {
+      // Runs the MUnit suite on a free port, so it works while the runtime is up on 8081.
+      "label": "Mule: run MUnit tests",
+      "type": "shell",
+      "command": "mvn clean test",
+      "options": {
+        "shell": { "executable": "powershell.exe", "args": ["-NoProfile", "-Command"] }
+      },
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    }
+  ]
+}

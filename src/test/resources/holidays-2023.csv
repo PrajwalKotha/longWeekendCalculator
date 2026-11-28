@@ -1,0 +1,175 @@
+date,name,type
+2023-01-26,Republic Day,FIXED
+2023-05-01,May Day,FIXED
+2023-06-02,Telangana Formation Day,FIXED
+2023-06-29,Bakrid/Id-ul-Zuha/Eidul Azha *,FIXED
+2023-08-15,Independence Day,FIXED
+2023-10-02,Mahatma Gandhi Jayanti,FIXED
+2023-10-24,Vijaya Dasami/ Dussehra / Dasara / Durga Puja Dasami,FIXED
+2023-12-25,Christmas,FIXED
+2023-01-01,New Year's Day,FIXED
+2023-01-14,Bhogi,FIXED
+2023-02-18,Maha Shivaratri,FIXED
+2023-04-22,Ramzan-Id /Id-Ul-Fitr */ Khutub-e-Ramzan *,FIXED
+2023-11-12,Deepavali / Diwali / Kali Puja,FIXED
+2023-01-01,New Year’s Day / Christian New Year Day,OPTIONAL
+2023-01-05,Guru Govind Singh Jayanti,OPTIONAL
+2023-01-06,Birthday of Maharshi Guru GokulDas Ji Maharaj,OPTIONAL
+2023-01-12,Birthday of Swami Vivekananda,OPTIONAL
+2023-01-13,Lohari Parv,OPTIONAL
+2023-01-14,Makar Sankranti/Magha/Bihu/Bhogi,OPTIONAL
+2023-01-15,Pongal / Makar Sankranti / Uttarayana Punyakala/ Makara Sankranti/ Vassi Uttarayan,OPTIONAL
+2023-01-16,Kanumu / Thiruvalluvar Day,OPTIONAL
+2023-01-17,Uzhavar Thirunal,OPTIONAL
+2023-01-21,Shaheedi Diwas/ Martyrdom day of Hemu Kalani,OPTIONAL
+2023-01-23,Netaji's Birthday,OPTIONAL
+2023-01-25,Day before Saraswati Puja,OPTIONAL
+2023-01-27,Dev Narayan Jayanti,OPTIONAL
+2023-01-28,Devnarayan Jayanti / Narmada Jayanti,OPTIONAL
+2023-01-29,Urs of Hazrat Khwaja Moinuddin Chishti Ajmeri Garib Nawaz Rehman,OPTIONAL
+2023-01-30,Shri MadvaNavami,OPTIONAL
+2023-02-03,Vishwakarma Jayanti / Hazarat Ali’s Birthday,OPTIONAL
+2023-02-04,Swami Ramcharan Jayanti / Birthday of Swami Ramcharan ji Maharaj,OPTIONAL
+2023-02-05,"Thai Poosam / Hazarat Ali’s Birthday, Guru Ravidas’s Birthday/ Hazrat Ali Jayanti / Sant Ravidas Jayanti / Saint Shiromani Ravidasji's Birthday / Birthday of Hazarat Ali (R.A)",OPTIONAL
+2023-02-08,Birthday of Dhani Matang Dev,OPTIONAL
+2023-02-14,Birth Day of Thakur Panchanan Barma,OPTIONAL
+2023-02-15,Birthday of Swami Dayananda Saraswati / Maharshi Dayanand Saraswati Jayanti,OPTIONAL
+2023-02-18,Maha Shivratri / Shivaratri / Eklavya Jayanti,OPTIONAL
+2023-02-19,Shiva ji Jayanti / Chhatrapati Shivaji Maharaj Jayanti / Shab-E-Meraj,OPTIONAL
+2023-02-23,Gadge Maharaj Jayanti,OPTIONAL
+2023-02-24,Shabari Jayanti,OPTIONAL
+2023-03-06,Holika Dahan,OPTIONAL
+2023-03-07,"Holi/ Holika Dahan, Dolyatra / Shab-E-Barath*",OPTIONAL
+2023-03-08,Holi Festival / Holi (Day after Doljatra) / Shab-e-Barat,OPTIONAL
+2023-03-09,Holi / Bhai Duj,OPTIONAL
+2023-03-18,Bhakt Mata Karma Jayanti,OPTIONAL
+2023-03-19,Birth Day of Shri Shri Harichand Thakur (Madhu Krishna Troyodashi Tithi),OPTIONAL
+2023-03-20,Virangana Avantibai ka Balidan Diwas,OPTIONAL
+2023-03-21,Jamshedi Navroz (Parsi Shahenshahi & Parsi Kadmi),OPTIONAL
+2023-03-22,Telugu New Year's Day /Ugadi Festival / Chaitra Sukladi/ Gudi Padava /Ugadi/ Cheti Chand / Gudhi Padwa / Gudi Padvo,OPTIONAL
+2023-03-23,"Shaheedi Diwas/ Martyrdom day of Bhagat Singh , Rajguru & Sukhdev / Cheti Chand",OPTIONAL
+2023-03-26,Devara Dasimayya Jayanti / Maharshi Kayshap Jayanti /NishadRaj Jayanti,OPTIONAL
+2023-03-27,Chhath Puja,OPTIONAL
+2023-03-30,Sri Rama Navami,OPTIONAL
+2023-04-03,Mahavir Jayanti,OPTIONAL
+2023-04-04,Mahaveer Jayanthi / Mahavir Janma Kalyanak,OPTIONAL
+2023-04-05,Hatkeshvar Jayanti / Maharishi Kashyap and Maharaja Nishadraj Guha Jayanti / Babu Jagjivan Ram's Birthday,OPTIONAL
+2023-04-06,Hanuman Jayanti / Pesah (1st Day)(Yahudi),OPTIONAL
+2023-04-07,Good Friday,OPTIONAL
+2023-04-08,Holy Satruday / Easter Saturday,OPTIONAL
+2023-04-09,Easter Sunday,OPTIONAL
+2023-04-10,Easter Monday,OPTIONAL
+2023-04-11,Mahatma Jyotiba Phule Jayanti / Shahadat HZT Ali (RA),OPTIONAL
+2023-04-13,Shahdat Hazrath Ali (R.A.),OPTIONAL
+2023-04-14,Dr. Baba Saheb (B.R.) Ambedkar's Birthday /Dr. B.R. Ambedkar Jayanti / Vaisakhi /Souramana Ugadi / Vishu / Meshadi / Tamil New year /Jumuatul Wada,OPTIONAL
+2023-04-15,Bengali New Year's Day (Nababarsha)/ Vaisakhadi /Bahag Bihu,OPTIONAL
+2023-04-16,Maha Prabhuji's Praktyotsava (Vallabhacharya Jayanit),OPTIONAL
+2023-04-17,Chandrashekhar Jayanti / Sain Jayanti,OPTIONAL
+2023-04-18,Shab-E-Qader,OPTIONAL
+2023-04-20,Day before Eid-UI-Fitr,OPTIONAL
+2023-04-21,Jumat-Ul-Wida /Day before Eid-UI-Fitr/ Jamat Ul-Vida / Goodbye Last Friday of Ramadan,OPTIONAL
+2023-04-22,Parshuram Jayanti / Ramzan-Id /Id-Ul-Fitr */ Khutub-e-Ramzan * / akshaya tritiya,OPTIONAL
+2023-04-23,Basava Jayanthi/ Ramjan-Id (Id-Ul-Fitra)/ Following day of Ramzan / Zarthost-no-Disho (Parsi Shahenshahi),OPTIONAL
+2023-04-25,Shree Adhya Jagadguru Shankaracharya Jayanti / Sri Shankracharya Jayanti/ Sri Ramanujachrya Jayanti,OPTIONAL
+2023-05-05,Buddha Purnima / Buddha Pournima / Birth Day of Pandit Raghunath Murmu,OPTIONAL
+2023-05-09,Birthday of Guru Rabindranath Tagore / Loknayak Maharana Pratap Jayanti,OPTIONAL
+2023-05-15,kevat Jayanti,OPTIONAL
+2023-05-22,Maharana Pratap Jayanti / Chhatrasal Jayanti,OPTIONAL
+2023-05-23,Guru Arjan Dev's Martyrdom Day / Zarthost-no-Disho (Parsi Shahenshahi),OPTIONAL
+2023-05-26,Shavuoth (Yahudi),OPTIONAL
+2023-05-29,Mahesh Jayanti,OPTIONAL
+2023-05-30,Guru Arjundev's Martyrdom Day,OPTIONAL
+2023-06-04,Sant Kabir Jayanti,OPTIONAL
+2023-06-09,Birsa Munda Shahidi Diwas,OPTIONAL
+2023-06-20,Rath Yatra / Rathayatra,OPTIONAL
+2023-06-24,Veerangana Durgavati ka Balidan Diwas,OPTIONAL
+2023-06-27,Eid-Ul-Adha (Edujjuha ke theek Purva ka Diwas),OPTIONAL
+2023-06-28,Bakri Id (Id-Uz-Zuha),OPTIONAL
+2023-06-30,Hul Diwas / Eid-ul-Juha Bakrid,OPTIONAL
+2023-07-03,Guru Purnima,OPTIONAL
+2023-07-06,Gadeer-a-Khum,OPTIONAL
+2023-07-07,EID_E Ghadeer,OPTIONAL
+2023-07-13,Birth Day of Poet Bhanu Bhakt (for Darjeeling & Kalimpong District only).,OPTIONAL
+2023-07-14,Gatha Gahamber (Parsi Kadi),OPTIONAL
+2023-07-16,Parsi New Year Day Eve (Parsi Kadmi),OPTIONAL
+2023-07-17,Parsi New Year Day (Parsi Kadmi) / Bonalu,OPTIONAL
+2023-07-22,Khordad Sal (Parsi Kadmi),OPTIONAL
+2023-07-27,Yom-a-Ashura,OPTIONAL
+2023-07-28,Tisha-be-aav (Yahudi) / 9th Moharram,OPTIONAL
+2023-07-29,Last day of Muharram* / Muharram* / Moharum / Moharam (Tajiya)(By Moon) / Shahadat Imam Hussian (R.A) 10th Moharam,OPTIONAL
+2023-07-30,Muharram,OPTIONAL
+2023-07-31,Shaheed Udham Singh Martyrdom Day,OPTIONAL
+2023-08-05,Balram Jayanti,OPTIONAL
+2023-08-09,International Tribal Day / International day of the world's indigenous people,OPTIONAL
+2023-08-13,Gatha Gahamber (Parsh Shahenshahi) / Durgadas Rathore Jayanti,OPTIONAL
+2023-08-16,Parsi New Year’s day/ Nauraj / Parsi New Year (Shahenshahi),OPTIONAL
+2023-08-19,Hariyali Teej,OPTIONAL
+2023-08-20,Vinayaka Chaturthi,OPTIONAL
+2023-08-21,Khordad Sal (Parsi Shahenshahi) / Nagpanchami,OPTIONAL
+2023-08-23,Goswami Tulsidas Jayanti,OPTIONAL
+2023-08-25,Varalakshmi Vratham / Varamahalakshmi Vratha,OPTIONAL
+2023-08-29,Rug Upakarma / Onam Festival / Onam or Thiru Onam Day,OPTIONAL
+2023-08-30,Raksha Bandhan/ Yajur Upakarma,OPTIONAL
+2023-08-31,Raksha Bandhan / Sravana Purnima / Rakhi Purnima /Brahma Shri Narayan Guruji Jayanthi,OPTIONAL
+2023-09-03,Kali Muhuruth,OPTIONAL
+2023-09-06,Krishna Jayanthi / Janmashtami (Smarta) / Sri Krishna Janmashtami / Chehlum / Arbayeen / Thadadi,OPTIONAL
+2023-09-07,Janmashtami / Sri Krishna Janmashtami / Sri Krishna Astami / Janmashtami (Vaishnva),OPTIONAL
+2023-09-08,Next day of Janmashtami / Nand Utsav / Kanya Mariyamma Jayanti,OPTIONAL
+2023-09-12,Shravan Vad-12,OPTIONAL
+2023-09-13,Shravan Vad-13,OPTIONAL
+2023-09-14,Shahadat-e-Imam Husan,OPTIONAL
+2023-09-16,Mahavir Swami Janma Vachan / Rosh Hashanah,OPTIONAL
+2023-09-17,Vishwakarma Jayanthi / Vishwakarma Pooja / Vinayaka Chaturthi,OPTIONAL
+2023-09-18,Swarnagowri Vratham / Vinayaka Chavithi / Varasiddhi Vinayaka Vrata/ Raja Shanker Shah tatha Ragunath Shah ka Balidan Diwas,OPTIONAL
+2023-09-19,Ganesh Chaturthi / Samvatsari (Chaturthi Paksha),OPTIONAL
+2023-09-20,Samwatsari,OPTIONAL
+2023-09-22,Navakhai,OPTIONAL
+2023-09-23,Shaheedi Divas/ Haryana War Heroes' Martyrdom Day,OPTIONAL
+2023-09-24,Eve to Kippur (Yahudi),OPTIONAL
+2023-09-25,"Yom Kippur (Yahudi); / Ramdev Jayanti, Teja Dashmi & Khejarli Shahid Day / Dol Gyaras",OPTIONAL
+2023-09-28,Anant Chaturdashi / Ananta Padmanabha Vrata / Milad-un-Nabi or Id-e Milad (Birthday of Prophet Mohammad) / Milad-un-Nabi / Id-E-Milad / Eid-Milad / EID / Fateha-Dwaz-Daham Miladun Nabi / Barawafat (By Moon),OPTIONAL
+2023-09-30,Succoth (Yahudi),OPTIONAL
+2023-10-03,Id-e-Maulud (Muslim Shiya),OPTIONAL
+2023-10-10,World Mental Health Day,OPTIONAL
+2023-10-13,Pran Nath Jayanti,OPTIONAL
+2023-10-14,Mahalaya Amavasya / Bathukamma Starting Day / Sarvpitra Moksha Amawashya,OPTIONAL
+2023-10-15,Maharaja Agrasen Jayanti / Navratra Sthapana & Maharaja Agrasen Jayanti,OPTIONAL
+2023-10-18,"Tula Sankramana / Durga Puja, Maha Chaturthi",OPTIONAL
+2023-10-19,"Durga Puja, Maha Panchami",OPTIONAL
+2023-10-20,"Durga Puja, Maha Shashthi",OPTIONAL
+2023-10-21,"Dussehra (Saptami) / Durga Puja, Maha Saptami",OPTIONAL
+2023-10-22,Dussehra (Mahashtami) / Durga Puja Maha Ashtami / Durgashtami,OPTIONAL
+2023-10-23,"Ayudha Pooja / Dussehra (Mahanavmi) / Durga Puja, Maha Nabami / Maharnavami /",OPTIONAL
+2023-10-25,Additional Day for Durga Puja / Next day of Vijay Dasami,OPTIONAL
+2023-10-26,Additional Day for Durga Puja,OPTIONAL
+2023-10-27,Additional Day for Durga Puja / Yaz Dahum Shareef,OPTIONAL
+2023-10-28,Maharshi Valmiki Jayanthi / Lakshmi Puja / Maharaj Ajmod Dev Jayanti/ Tekchand Ji Maharaj ka Samadhi,OPTIONAL
+2023-10-31,Sardar Vallabhbhai Patel's Birthday / Sardar Vallabhbhai Patel and Acharya Narendra Dev Jayanti,OPTIONAL
+2023-11-01,Karaka Chaturthi (Karva Chouth),OPTIONAL
+2023-11-03,Dr. Saiyyadna Sahab ka Janm Diwas,OPTIONAL
+2023-11-10,Dhan Terash,OPTIONAL
+2023-11-11,Kali Chaudash / Naraka Chaturdhi / Dipawali (Dakshin Bhartiya),OPTIONAL
+2023-11-12,Diwali (Deepavali) / Diwali Amavasya (Laxmi Pujan)/ Naraka Chaturdashi / Kali Puja,OPTIONAL
+2023-11-13,Govardhan Puja / Vishvakarma Day / Additional Day for Kali Puja / Second day of Deepavali,OPTIONAL
+2023-11-14,"Balipadyami, Deepavali / Additional Day for Kali Puja / Diwali (Bali Pratipada) / Vikram Samvant New Year Day",OPTIONAL
+2023-11-15,Bhai Duj / Chitragupta Jayanti/ Bhaubeej / Bhratridwitiya /Birth Day of Birsa Munda / Janjatiya Gaurav Divas,OPTIONAL
+2023-11-16,Day after Bhratridwitiya / Uda Devi Martyr’s Day,OPTIONAL
+2023-11-18,Chhat Puja,OPTIONAL
+2023-11-19,Chhat Puja / Pratihar Shashthi or Surya Shashthi (Chhat Puja) / Bhagwan Shahastrabahu Jayanti,OPTIONAL
+2023-11-20,Additional Day for Chhat Puja,OPTIONAL
+2023-11-22,Jhalkari Jayanti,OPTIONAL
+2023-11-23,Namdeva Jayanti,OPTIONAL
+2023-11-24,Guru Teg Bahadur’s Martyrdom Day,OPTIONAL
+2023-11-27,Guru Nanak Dev's birthday/ Guru Nanak Jayanthi / Kartik Purnima/ Kartak Sud-15 (Dev-Diwali),OPTIONAL
+2023-11-28,Huttari Festival / Huthri Festival,OPTIONAL
+2023-11-29,Birthday of HZT Syed Mohammed Juvanpuri Mahdi Ma'ud (A.S),OPTIONAL
+2023-11-30,Kanakadasa Jayanti,OPTIONAL
+2023-12-03,International Day of Disabled Persons,OPTIONAL
+2023-12-04,Kranti SuryaTantya Bhil Balidan Diwas,OPTIONAL
+2023-12-18,Guru Ghasidas Jayanti,OPTIONAL
+2023-12-19,Sant Shri Jintaran Taran Jayanti,OPTIONAL
+2023-12-22,Shrimad Bhagwad Gita Jayanti,OPTIONAL
+2023-12-23,Chaudhary Charan Singh’s birthday,OPTIONAL
+2023-12-24,Christmas Eve,OPTIONAL
+2023-12-26,Shaheed Udham Singh's Jayanti/ Boxing Day / Duttatrey Jayanti,OPTIONAL
+2023-12-31,Balinath Ji Bairwa Jayanti,OPTIONAL

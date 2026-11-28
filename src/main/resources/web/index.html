@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Long Weekend Planner</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f6f7f9; --card: #fff; --text: #1b1f24; --muted: #5c6670; --line: #d9dee4; --accent: #0b6bcb;
+    --weekend: #e3e7ec; --fixed: #bfe6c8; --optional: #ffe0a3; --casual: #bcd9fb; --sick: #e2ccf7; --chip-text: #1b1f24;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171b; --card: #1d2227; --text: #e8ebee; --muted: #9aa5b1; --line: #343c45; --accent: #6db3ff;
+      --weekend: #3a424c; --fixed: #1f5a30; --optional: #6b4d0c; --casual: #1c4a80; --sick: #54307a; --chip-text: #f3f5f7;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+  main { max-width: 1100px; margin: 0 auto; padding: 2rem 1rem 4rem; }
+  h1 { margin: 0 0 .25rem; font-size: 1.8rem; }
+  p { margin: .25rem 0; }
+  .muted { color: var(--muted); font-size: .9rem; }
+  a { color: var(--accent); }
+  code { background: var(--weekend); padding: 0 .3em; border-radius: 4px; }
+  form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; align-items: end;
+         background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1.25rem; margin: 1.25rem 0; }
+  form .file { grid-column: 1 / -1; }
+  label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: .3rem; }
+  input, textarea { width: 100%; padding: .55rem .6rem; font: inherit; color: inherit; background: var(--bg);
+          border: 1px solid var(--line); border-radius: 8px; }
+  button { padding: .65rem 1rem; font: inherit; font-weight: 600; color: #fff; background: #0b6bcb; border: 0; border-radius: 8px; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: progress; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  #error { color: #c62828; font-weight: 600; white-space: pre-line; }
+  @media (prefers-color-scheme: dark) { #error { color: #ff8a80; } }
+  .legend { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin: 1rem 0; font-size: .85rem; }
+  .legend span::before { content: ""; display: inline-block; width: .9em; height: .9em; border-radius: 3px; margin-right: .35em; vertical-align: -.1em; background: var(--c); }
+  #months { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; }
+  article { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.1rem; }
+  article.top { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  article h2 { margin: 0; font-size: 1rem; display: flex; justify-content: space-between; align-items: center; }
+  .badge { font-size: .7rem; font-weight: 700; color: #fff; background: #0b6bcb; padding: .1rem .5rem; border-radius: 99px; }
+  .big { font-size: 2rem; font-weight: 700; line-height: 1.2; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; margin: .6rem 0; padding: 0; list-style: none; }
+  .chips li { background: var(--c); color: var(--chip-text); border-radius: 6px; padding: .15rem .4rem; font-size: .75rem; text-align: center; min-width: 2.6rem; }
+  .chips b { display: block; font-size: .95rem; }
+  .apply { margin: .4rem 0 0; padding-left: 1.1rem; font-size: .88rem; }
+  .weekend { --c: var(--weekend); } .fixed { --c: var(--fixed); } .optional { --c: var(--optional); }
+  .casual { --c: var(--casual); } .sick { --c: var(--sick); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Long Weekend Planner</h1>
+  <p class="muted">Upload your company's holiday list and see, month by month, the longest run of days off you can get
+    by bridging weekends and holidays with your leaves.</p>
+
+  <form id="form">
+    <div class="file">
+      <label for="csv">Holiday list (CSV file)</label>
+      <input id="csv" type="file" accept=".csv,text/csv" aria-describedby="csv-help">
+      <p id="csv-help" class="muted">Either <code>date,name,type</code> (date as <code>yyyy-MM-dd</code>, type
+        <code>FIXED</code> or <code>OPTIONAL</code>) or your HR calendar's columns <code>Month,Date,Day,Festival</code> with
+        the year below. <a id="sample" download="sample-holidays.csv" href="#">Download a sample CSV</a>.</p>
+    </div>
+    <div class="file">
+      <label for="paste">&hellip;or paste the holiday table</label>
+      <textarea id="paste" rows="5" aria-describedby="paste-help"
+        placeholder="S No&#9;Month&#9;Date&#9;Festival&#10;1&#9;January&#9;1&#9;New Year's Day&#10;2&#9;January&#9;26&#9;Republic Day"></textarea>
+      <p id="paste-help" class="muted">Copy the table with its header row from the mail or intranet page and paste it here.
+        Add a <code>Type</code> column to mark optional holidays; without it every row is a fixed holiday.
+        A <code>Day</code> column, if the table has one, is checked against the year.</p>
+    </div>
+    <div>
+      <label for="year">Year of the list</label>
+      <input id="year" type="number" min="1900" max="2099" required>
+    </div>
+    <div>
+      <label for="casual">Casual leaves you have</label>
+      <input id="casual" type="number" min="0" max="30" required>
+    </div>
+    <div>
+      <label for="sick">Sick leaves you have</label>
+      <input id="sick" type="number" min="0" max="30" required>
+    </div>
+    <div>
+      <label for="use">Leaves to use</label>
+      <input id="use" type="number" min="0" max="60" value="2" required>
+    </div>
+    <div>
+      <label for="optional">Optional holidays</label>
+      <input id="optional" type="number" min="0" max="30" value="0" required>
+    </div>
+    <button id="go">Find long weekends</button>
+  </form>
+  <p id="error" role="alert"></p>
+  <p class="muted">The year is only needed when the list has no year in its dates. Each month is planned on its own. &ldquo;Leaves to use&rdquo; is the most one break may spend, within what
+    you have; casual leaves go first, then sick. &ldquo;Optional holidays&rdquo; is how many of the list's optional days you may take.</p>
+
+  <section id="results" aria-live="polite" hidden>
+    <h2 id="summary"></h2>
+    <div class="legend" aria-hidden="true">
+      <span class="weekend">Weekend</span><span class="fixed">Fixed holiday</span><span class="optional">Optional holiday</span>
+      <span class="casual">Casual leave</span><span class="sick">Sick leave</span>
+    </div>
+    <div id="months"></div>
+  </section>
+</main>
+
+<script>
+// Browser copy of the planner in the Mule flow (longWeekendCalculator, src/main/mule/longestholidays.xml), used when
+// the page is hosted without the Mule API (a static site). Same inputs, same JSON. The Mule flow is the reference.
+function planLongWeekends(text, q) {
+  const count = (v, max, dflt) => { v = v == null ? dflt : String(v); return /^\d{1,2}$/.test(v) && +v <= max ? +v : null; };
+  const casual = count(q.casual, 30, "0"), sick = count(q.sick, 30, "0"), use = count(q.use, 60, "60"), optional = count(q.optional, 30, "0");
+  const numbersOk = [casual, sick, use, optional].every(n => n != null);
+  const casualUse = numbersOk ? Math.min(casual, use) : 0, sickUse = numbersOk ? Math.min(sick, use - casualUse) : 0;
+  const year = /^(19|20)\d\d$/.test(q.year == null ? "" : q.year) ? q.year : null;
+
+  // CSV with quoted fields; a table pasted from a web page or Excel is tab-separated
+  const sep = text.split("\n")[0].includes("\t") ? "\t" : ",";
+  const table = [];
+  let row = [], cell = "", quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) { if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (c === '"') quoted = false; else cell += c; }
+    else if (c === '"' && cell === "") quoted = true;
+    else if (c === sep) { row.push(cell); cell = ""; }
+    else if (c === "\n") { row.push(cell); table.push(row); row = []; cell = ""; }
+    else if (c !== "\r") cell += c;
+  }
+  if (cell !== "" || row.length) { row.push(cell); table.push(row); }
+
+  const header = (table.shift() || []).map(h => h.replace(/﻿/g, "").trim().toLowerCase());
+  const rows = table.map((cells, i) => {
+    const r = { rowNo: i + 2 };
+    header.forEach((h, k) => { if (!(h in r)) r[h] = (cells[k] || "").trim(); });
+    return r;
+  }).filter(r => r.date || r.name || r.festival);
+
+  const DOW = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const first3 = s => ((s || "").toLowerCase() + "   ").slice(0, 3);
+  const iso = d => d.toISOString().slice(0, 10);
+  const toDate = s => { const d = new Date(s + "T00:00:00Z"); return /^(19|20)\d\d-\d\d-\d\d$/.test(s) && !isNaN(d) && iso(d) === s ? d : null; };
+  const byMonth = rows.length > 0 && "month" in rows[0];
+  for (const r of rows) {
+    const m = MONTHS.findIndex(n => first3(n) === first3(r.month)) + 1;
+    r.iso = !byMonth ? r.date || ""
+      : year != null && m > 0 && /^\d{1,2}$/.test(r.date || "") ? year + "-" + String(m).padStart(2, "0") + "-" + String(+r.date).padStart(2, "0") : "";
+    r.dt = toDate(r.iso);
+    r.kind = r.type ? r.type.toUpperCase() : "FIXED";
+    // the Day column, when present, must agree with the calendar: it is the only guard against a wrong year
+    r.problem = r.dt == null ? "could not read the date '" + (r.date || "") + "' (use yyyy-MM-dd, or Month and Date columns)"
+      : !["FIXED", "OPTIONAL"].includes(r.kind) ? "type must be FIXED or OPTIONAL, got '" + r.type + "'"
+      : r.day && first3(r.day) !== first3(DOW[r.dt.getUTCDay()]) ? r.iso + " is a " + DOW[r.dt.getUTCDay()] + ", not a " + r.day + " - check the year"
+      : null;
+  }
+  const problems = (numbersOk ? [] : ["casual, sick and optional must be whole numbers from 0 to 30, use from 0 to 60"]).concat(
+    rows.length === 0 ? ["Send the holidays as CSV with a header row: date,name,type or Month,Date,Day,Festival"]
+    : rows.length > 1000 ? ["At most 1000 holiday rows are accepted"]
+    : byMonth && year == null ? ["Give the year (year=YYYY): the list has Month and Date columns but no year"]
+    : rows.filter(r => r.problem).slice(0, 5).map(r => "Row " + r.rowNo + ": " + r.problem));
+  if (problems.length) return { status: 400, body: { errors: problems } };
+
+  // the year most of the holidays fall in
+  const tally = new Map();
+  for (const r of rows) tally.set(r.dt.getUTCFullYear(), (tally.get(r.dt.getUTCFullYear()) || 0) + 1);
+  const planYear = [...tally].reduce((a, b) => (b[1] > a[1] ? b : a))[0];
+
+  // the calendar reaches 14 days into the neighbouring years, so a break is cut off there
+  const pad = 14, DAY = 864e5, start = Date.UTC(planYear, 0, 1) - pad * DAY;
+  const last = (Date.UTC(planYear + 1, 0, 1) - Date.UTC(planYear, 0, 1)) / DAY + 2 * pad - 1;
+  const days = [];
+  for (let n = 0; n <= last; n++) {
+    const d = new Date(start + n * DAY), hs = rows.filter(r => r.iso === iso(d));
+    const fixed = hs.find(h => h.kind === "FIXED"), h = fixed || hs[0], w = d.getUTCDay();
+    days.push({ d, kind: w === 0 || w === 6 ? "weekend" : fixed ? "fixed" : h ? "optional" : "work", name: h ? (h.name != null ? h.name : h.festival != null ? h.festival : "") : null });
+  }
+  const isFree = kind => kind === "weekend" || kind === "fixed";
+
+  // Longest run of days off from day i: weekends and fixed holidays are free, an optional holiday costs an
+  // optional pick, any other working day costs a leave (casual first, then sick).
+  const runs = (opt0, casual0, sick0) => {
+    const out = [];
+    for (let from = 0; from <= last; from++) {
+      let opt = opt0, c = casual0, s = sick0, i = from;
+      const taken = [];
+      for (; i <= last; i++) {
+        const k = days[i].kind;
+        if (isFree(k)) taken.push(k);
+        else if (k === "optional" && opt > 0) { opt--; taken.push("optional"); }
+        else if (c > 0) { c--; taken.push("casual"); }
+        else if (s > 0) { s--; taken.push("sick"); }
+        else break;
+      }
+      if (taken.length) out.push({ from, taken, spent: taken.filter(t => !isFree(t)).length });
+    }
+    return out;
+  };
+  // A break is listed under the month it starts in; runs starting the day after a free day are skipped
+  // because the run from that free day contains them. Best: longest, fewest leaves and picks, earliest.
+  const best = (rs, month) => {
+    const inMonth = rs.filter(r => days[r.from].d.getUTCFullYear() === planYear && days[r.from].d.getUTCMonth() === month);
+    const fresh = inMonth.filter(r => r.from === 0 || !isFree(days[r.from - 1].kind));
+    const score = r => r.taken.length * 100000 - r.spent * 1000 - r.from;
+    return (fresh.length ? fresh : inMonth).reduce((a, b) => (score(b) > score(a) ? b : a));
+  };
+  const describe = r => ({
+    daysOff: r.taken.length,
+    from: iso(days[r.from].d),
+    to: iso(days[r.from + r.taken.length - 1].d),
+    casualLeaves: r.taken.filter(t => t === "casual").length,
+    sickLeaves: r.taken.filter(t => t === "sick").length,
+    optionalHolidays: r.taken.filter(t => t === "optional").length,
+    days: r.taken.map((t, k) => {
+      const x = days[r.from + k], o = { date: iso(x.d), day: DOW[x.d.getUTCDay()].slice(0, 3), type: t };
+      if (x.name != null) o.name = x.name;
+      return o;
+    })
+  });
+  const planned = runs(optional, casualUse, sickUse), free = runs(0, 0, 0);
+  return { status: 200, body: {
+    year: planYear, casualLeaves: casual, sickLeaves: sick, leavesToUse: casualUse + sickUse, optionalHolidays: optional,
+    months: MONTHS.map((name, m) => ({ month: m + 1, name, best: describe(best(planned, m)), withoutLeave: describe(best(free, m)) }))
+  } };
+}
+if (typeof module !== "undefined") module.exports = planLongWeekends;
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const fmt = iso => new Date(iso + "T00:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+const LABEL = { weekend: "Weekend", fixed: "Fixed holiday", optional: "Optional holiday", casual: "Casual leave", sick: "Sick leave" };
+// holiday lists come out late in the year, so from November the list is most likely next year's
+$("year").value = new Date().getFullYear() + (new Date().getMonth() > 9 ? 1 : 0);
+$("sample").href = "data:text/csv;charset=utf-8," + encodeURIComponent("Month,Date,Festival,Type\nJanuary,1,New Year's Day,FIXED\nJanuary,26,Republic Day,FIXED\nApril,14,Dr Ambedkar Jayanti,OPTIONAL\nMay,1,May Day,FIXED\nAugust,15,Independence Day,FIXED\nOctober,2,Gandhi Jayanti,FIXED\nDecember,24,Christmas Eve,OPTIONAL\nDecember,25,Christmas,FIXED\n");
+const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("error").textContent = "";
+  $("go").disabled = true;
+  try {
+    const file = $("csv").files[0];
+    const text = $("paste").value.trim() || (file ? await file.text() : "");
+    if (!text) throw new Error("Choose a CSV file or paste the holiday table.");
+    const q = { year: $("year").value, casual: $("casual").value, sick: $("sick").value, use: $("use").value, optional: $("optional").value };
+    const res = await plan(text, q);
+    if (res.status !== 200) throw new Error(res.body.errors ? res.body.errors.join("\n") : "The planner failed (HTTP " + res.status + ").");
+    render(res.body);
+  } catch (err) {
+    $("results").hidden = true;
+    $("error").textContent = err.message;
+  } finally {
+    $("go").disabled = false;
+  }
+});
+
+// Served by the Mule app, the page calls its API. On a static host there is no API (the POST comes back
+// 404/405/501 or fails), so the same plan is computed in the browser by planner.js.
+let hasApi;
+async function plan(text, q) {
+  if (hasApi !== false) try {
+    const res = await fetch("api/long-weekends?" + new URLSearchParams(q), { method: "POST", headers: { "Content-Type": "text/csv" }, body: text });
+    if (![404, 405, 501].includes(res.status)) { hasApi = true; return { status: res.status, body: await res.json().catch(() => ({})) }; }
+  } catch { /* no API reachable */ }
+  hasApi = false;
+  return planLongWeekends(text, q);
+}
+
+function render(data) {
+  const top = Math.max(...data.months.map(m => m.best.daysOff));
+  $("summary").textContent = data.year + ": up to " + plural(top, "day") + " off in a row";
+  $("months").replaceChildren(...data.months.map(m => {
+    const b = m.best, card = el("article", b.daysOff === top ? "top" : "");
+    const h = el("h2", "", m.name);
+    if (b.daysOff === top) h.append(el("span", "badge", "Longest"));
+    const chips = el("ul", "chips");
+    for (const d of b.days) {
+      const li = el("li", d.type);
+      li.title = LABEL[d.type] + (d.name ? ": " + d.name : "");
+      li.append(d.day, el("b", "", String(+d.date.slice(8))));
+      li.setAttribute("aria-label", fmt(d.date) + ", " + li.title);
+      chips.append(li);
+    }
+    const apply = el("ul", "apply");
+    for (const d of b.days) if (d.type !== "weekend")
+      apply.append(el("li", "", fmt(d.date) + " – " + LABEL[d.type].toLowerCase() + (d.name ? " (" + d.name + ")" : "")));
+    const spent = [b.casualLeaves && plural(b.casualLeaves, "casual leave"), b.sickLeaves && plural(b.sickLeaves, "sick leave"),
+                   b.optionalHolidays && plural(b.optionalHolidays, "optional holiday")].filter(Boolean).join(", ");
+    const w = m.withoutLeave;
+    card.append(h, el("div", "big", plural(b.daysOff, "day")), el("p", "", fmt(b.from) + " → " + fmt(b.to)),
+      chips, el("p", "muted", spent ? "Uses " + spent + "." : "No leave needed."), apply,
+      el("p", "muted", "Without any leave: " + plural(w.daysOff, "day") + " (" + fmt(w.from) + " → " + fmt(w.to) + ")"));
+    return card;
+  }));
+  $("results").hidden = false;
+}
+</script>
+</body>
+</html>
