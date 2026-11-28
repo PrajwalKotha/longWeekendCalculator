@@ -5,958 +5,213 @@
 	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
 http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
 http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+
+	<!-- default port 8082 so it can share a local runtime with sample-hello-api on 8081; CloudHub and MUnit override http.port -->
+	<global-property name="http.port" value="8082" doc:name="Default HTTP port" />
+
 	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="cc93561a-4235-4383-be5b-9cea6c1747f9" >
-		<http:listener-connection host="0.0.0.0" port="8081" />
+		<http:listener-connection host="0.0.0.0" port="${http.port}" />
 	</http:listener-config>
-	<flow name="logestholidaysFlow" doc:id="a480b6f3-a86d-47af-956e-9082d6622a39" >
-		<http:listener doc:name="Listener" doc:id="2f895eca-4df7-404a-949c-1b75b6fd2420" config-ref="HTTP_Listener_config" path="/getLongHoliday/year/{year}/length/{length}"/>
-		<set-variable value="#[attributes.uriParams.year as Number]" doc:name="Set Variable" doc:id="fa4214e7-cc03-4017-88e0-a74f4cb6f85f" variableName="year"/>
-		<ee:transform doc:name="Transform Message" doc:id="4b07217a-3e92-4c78-8f63-d7131c4a336a" >
-			<ee:message >
-				<ee:set-payload ><![CDATA[output application/json
----
-if ( isEmpty(payload) ) {
-  "calendar": "United States Holiday Calendar",
-  "year": 2023,
-  "holidays": [
-    {
-      "name": "Republic Day - Fixed",
-      "startDate": "2023-01-26",
-      "endDate": "2023-01-26"
-    },
-    {
-      "name": "May Day - Fixed",
-      "startDate": "2023-05-01",
-      "endDate": "2023-05-01"
-    },
-    {
-      "name": "Telangana Formation Day - Fixed",
-      "startDate": "2023-06-02",
-      "endDate": "2023-06-02"
-    },
-    {
-      "name": "Bakrid/Id-ul-Zuha/Eidul Azha * - Fixed",
-      "startDate": "2023-06-29",
-      "endDate": "2023-06-29"
-    },
-    {
-      "name": "Independence Day - Fixed",
-      "startDate": "2023-08-15",
-      "endDate": "2023-08-15"
-    },
-    {
-      "name": "Mahatma Gandhi Jayanti - Fixed",
-      "startDate": "2023-10-02",
-      "endDate": "2023-10-02"
-    },
-    {
-      "name": "Vijaya Dasami/ Dussehra / Dasara / Durga Puja Dasami - Fixed",
-      "startDate": "2023-10-24",
-      "endDate": "2023-10-24"
-    },
-    {
-      "name": "Christmas - Fixed",
-      "startDate": "2023-12-25",
-      "endDate": "2023-12-25"
-    },
-    {
-      "name": "New Year's Day - Fixed on Weekend",
-      "startDate": "2023-01-01",
-      "endDate": "2023-01-01"
-    },
-    {
-      "name": "Bhogi - Fixed on Weekend",
-      "startDate": "2023-01-14",
-      "endDate": "2023-01-14"
-    },
-    {
-      "name": "Maha Shivaratri - Fixed on Weekend",
-      "startDate": "2023-02-18",
-      "endDate": "2023-02-18"
-    },
-    {
-      "name": "Ramzan-Id /Id-Ul-Fitr */ Khutub-e-Ramzan *  - Fixed on Weekend",
-      "startDate": "2023-04-22",
-      "endDate": "2023-04-22"
-    },
-    {
-      "name": "Deepavali / Diwali / Kali Puja - Fixed on Weekend",
-      "startDate": "2023-11-12",
-      "endDate": "2023-11-12"
-    },
-    {
-      "name": "New Year’s Day / Christian New Year Day - OPTIONAL",
-      "startDate": "2023-01-01",
-      "endDate": "2023-01-01"
-    },
-    {
-      "name": "Guru Govind Singh Jayanti - OPTIONAL",
-      "startDate": "2023-01-05",
-      "endDate": "2023-01-05"
-    },
-    {
-      "name": "Birthday of Maharshi Guru GokulDas Ji Maharaj - OPTIONAL",
-      "startDate": "2023-01-06",
-      "endDate": "2023-01-06"
-    },
-    {
-      "name": "Birthday of Swami Vivekananda - OPTIONAL",
-      "startDate": "2023-01-12",
-      "endDate": "2023-01-12"
-    },
-    {
-      "name": "Lohari Parv - OPTIONAL",
-      "startDate": "2023-01-13",
-      "endDate": "2023-01-13"
-    },
-    {
-      "name": "Makar Sankranti/Magha/Bihu/Bhogi - OPTIONAL",
-      "startDate": "2023-01-14",
-      "endDate": "2023-01-14"
-    },
-    {
-      "name": "Pongal / Makar Sankranti / Uttarayana Punyakala/ Makara Sankranti/ Vassi Uttarayan - OPTIONAL",
-      "startDate": "2023-01-15",
-      "endDate": "2023-01-15"
-    },
-    {
-      "name": "Kanumu / Thiruvalluvar Day - OPTIONAL",
-      "startDate": "2023-01-16",
-      "endDate": "2023-01-16"
-    },
-    {
-      "name": "Uzhavar Thirunal - OPTIONAL",
-      "startDate": "2023-01-17",
-      "endDate": "2023-01-17"
-    },
-    {
-      "name": "Shaheedi Diwas/ Martyrdom day of Hemu Kalani - OPTIONAL",
-      "startDate": "2023-01-21",
-      "endDate": "2023-01-21"
-    },
-    {
-      "name": "Netaji's Birthday - OPTIONAL",
-      "startDate": "2023-01-23",
-      "endDate": "2023-01-23"
-    },
-    {
-      "name": "Day before Saraswati Puja - OPTIONAL",
-      "startDate": "2023-01-25",
-      "endDate": "2023-01-25"
-    },
-    {
-      "name": "Dev Narayan Jayanti - OPTIONAL",
-      "startDate": "2023-01-27",
-      "endDate": "2023-01-27"
-    },
-    {
-      "name": "Devnarayan Jayanti / Narmada Jayanti - OPTIONAL",
-      "startDate": "2023-01-28",
-      "endDate": "2023-01-28"
-    },
-    {
-      "name": "Urs of Hazrat Khwaja Moinuddin Chishti Ajmeri Garib Nawaz Rehman - OPTIONAL",
-      "startDate": "2023-01-29",
-      "endDate": "2023-01-29"
-    },
-    {
-      "name": "Shri MadvaNavami - OPTIONAL",
-      "startDate": "2023-01-30",
-      "endDate": "2023-01-30"
-    },
-    {
-      "name": "Vishwakarma Jayanti / Hazarat Ali’s Birthday - OPTIONAL",
-      "startDate": "2023-02-03",
-      "endDate": "2023-02-03"
-    },
-    {
-      "name": "Swami Ramcharan Jayanti /  Birthday of Swami Ramcharan ji Maharaj  - OPTIONAL",
-      "startDate": "2023-02-04",
-      "endDate": "2023-02-04"
-    },
-    {
-      "name": "Thai Poosam / Hazarat Ali’s Birthday, Guru Ravidas’s Birthday/ Hazrat Ali Jayanti / Sant Ravidas Jayanti / Saint Shiromani Ravidasji's Birthday / Birthday of Hazarat Ali (R.A) - OPTIONAL",
-      "startDate": "2023-02-05",
-      "endDate": "2023-02-05"
-    },
-    {
-      "name": "Birthday of Dhani Matang Dev - OPTIONAL",
-      "startDate": "2023-02-08",
-      "endDate": "2023-02-08"
-    },
-    {
-      "name": "Birth Day of Thakur Panchanan Barma - OPTIONAL",
-      "startDate": "2023-02-14",
-      "endDate": "2023-02-14"
-    },
-    {
-      "name": "Birthday of Swami Dayananda Saraswati / Maharshi Dayanand Saraswati Jayanti - OPTIONAL",
-      "startDate": "2023-02-15",
-      "endDate": "2023-02-15"
-    },
-    {
-      "name": "Maha Shivratri / Shivaratri / Eklavya Jayanti - OPTIONAL",
-      "startDate": "2023-02-18",
-      "endDate": "2023-02-18"
-    },
-    {
-      "name": "Shiva ji Jayanti / Chhatrapati Shivaji Maharaj Jayanti / Shab-E-Meraj - OPTIONAL",
-      "startDate": "2023-02-19",
-      "endDate": "2023-02-19"
-    },
-    {
-      "name": "Gadge Maharaj Jayanti - OPTIONAL",
-      "startDate": "2023-02-23",
-      "endDate": "2023-02-23"
-    },
-    {
-      "name": "Shabari Jayanti - OPTIONAL",
-      "startDate": "2023-02-24",
-      "endDate": "2023-02-24"
-    },
-    {
-      "name": "Holika Dahan - OPTIONAL",
-      "startDate": "2023-03-06",
-      "endDate": "2023-03-06"
-    },
-    {
-      "name": "Holi/ Holika Dahan, Dolyatra /  Shab-E-Barath* - OPTIONAL",
-      "startDate": "2023-03-07",
-      "endDate": "2023-03-07"
-    },
-    {
-      "name": "Holi Festival / Holi (Day after Doljatra) / Shab-e-Barat - OPTIONAL",
-      "startDate": "2023-03-08",
-      "endDate": "2023-03-08"
-    },
-    {
-      "name": "Holi / Bhai Duj  - OPTIONAL",
-      "startDate": "2023-03-09",
-      "endDate": "2023-03-09"
-    },
-    {
-      "name": "Bhakt Mata Karma Jayanti - OPTIONAL",
-      "startDate": "2023-03-18",
-      "endDate": "2023-03-18"
-    },
-    {
-      "name": "Birth Day of Shri Shri Harichand Thakur (Madhu Krishna Troyodashi Tithi) - OPTIONAL",
-      "startDate": "2023-03-19",
-      "endDate": "2023-03-19"
-    },
-    {
-      "name": "Virangana Avantibai ka Balidan Diwas - OPTIONAL",
-      "startDate": "2023-03-20",
-      "endDate": "2023-03-20"
-    },
-    {
-      "name": "Jamshedi Navroz (Parsi Shahenshahi & Parsi Kadmi) - OPTIONAL",
-      "startDate": "2023-03-21",
-      "endDate": "2023-03-21"
-    },
-    {
-      "name": "Telugu New Year's Day /Ugadi Festival / Chaitra Sukladi/ Gudi Padava /Ugadi/ Cheti Chand / Gudhi Padwa / Gudi Padvo - OPTIONAL",
-      "startDate": "2023-03-22",
-      "endDate": "2023-03-22"
-    },
-    {
-      "name": "Shaheedi Diwas/ Martyrdom day of Bhagat Singh , Rajguru & Sukhdev / Cheti Chand - OPTIONAL",
-      "startDate": "2023-03-23",
-      "endDate": "2023-03-23"
-    },
-    {
-      "name": "Devara Dasimayya Jayanti / Maharshi Kayshap Jayanti /NishadRaj Jayanti - OPTIONAL",
-      "startDate": "2023-03-26",
-      "endDate": "2023-03-26"
-    },
-    {
-      "name": "Chhath Puja - OPTIONAL",
-      "startDate": "2023-03-27",
-      "endDate": "2023-03-27"
-    },
-    {
-      "name": "Sri Rama Navami - OPTIONAL",
-      "startDate": "2023-03-30",
-      "endDate": "2023-03-30"
-    },
-    {
-      "name": " Mahavir Jayanti - OPTIONAL",
-      "startDate": "2023-04-03",
-      "endDate": "2023-04-03"
-    },
-    {
-      "name": "Mahaveer Jayanthi / Mahavir Janma Kalyanak - OPTIONAL",
-      "startDate": "2023-04-04",
-      "endDate": "2023-04-04"
-    },
-    {
-      "name": "Hatkeshvar Jayanti / Maharishi Kashyap and Maharaja Nishadraj Guha Jayanti / Babu Jagjivan Ram's Birthday - OPTIONAL",
-      "startDate": "2023-04-05",
-      "endDate": "2023-04-05"
-    },
-    {
-      "name": "Hanuman Jayanti / Pesah (1st Day)(Yahudi) - OPTIONAL",
-      "startDate": "2023-04-06",
-      "endDate": "2023-04-06"
-    },
-    {
-      "name": "Good Friday - OPTIONAL",
-      "startDate": "2023-04-07",
-      "endDate": "2023-04-07"
-    },
-    {
-      "name": "Holy Satruday / Easter Saturday - OPTIONAL",
-      "startDate": "2023-04-08",
-      "endDate": "2023-04-08"
-    },
-    {
-      "name": "Easter Sunday - OPTIONAL",
-      "startDate": "2023-04-09",
-      "endDate": "2023-04-09"
-    },
-    {
-      "name": "Easter Monday - OPTIONAL",
-      "startDate": "2023-04-10",
-      "endDate": "2023-04-10"
-    },
-    {
-      "name": "Mahatma Jyotiba Phule Jayanti / Shahadat HZT Ali (RA) - OPTIONAL",
-      "startDate": "2023-04-11",
-      "endDate": "2023-04-11"
-    },
-    {
-      "name": "Shahdat Hazrath Ali (R.A.) - OPTIONAL",
-      "startDate": "2023-04-13",
-      "endDate": "2023-04-13"
-    },
-    {
-      "name": "Dr. Baba Saheb (B.R.) Ambedkar's Birthday /Dr. B.R. Ambedkar Jayanti / Vaisakhi /Souramana Ugadi / Vishu / Meshadi / Tamil New year /Jumuatul Wada - OPTIONAL",
-      "startDate": "2023-04-14",
-      "endDate": "2023-04-14"
-    },
-    {
-      "name": "Bengali New Year's Day (Nababarsha)/ Vaisakhadi /Bahag Bihu - OPTIONAL",
-      "startDate": "2023-04-15",
-      "endDate": "2023-04-15"
-    },
-    {
-      "name": "Maha Prabhuji's Praktyotsava (Vallabhacharya Jayanit) - OPTIONAL",
-      "startDate": "2023-04-16",
-      "endDate": "2023-04-16"
-    },
-    {
-      "name": "Chandrashekhar Jayanti / Sain Jayanti - OPTIONAL",
-      "startDate": "2023-04-17",
-      "endDate": "2023-04-17"
-    },
-    {
-      "name": "Shab-E-Qader - OPTIONAL",
-      "startDate": "2023-04-18",
-      "endDate": "2023-04-18"
-    },
-    {
-      "name": "Day before Eid-UI-Fitr - OPTIONAL",
-      "startDate": "2023-04-20",
-      "endDate": "2023-04-20"
-    },
-    {
-      "name": "Jumat-Ul-Wida /Day before Eid-UI-Fitr/ Jamat Ul-Vida / Goodbye Last Friday of Ramadan - OPTIONAL",
-      "startDate": "2023-04-21",
-      "endDate": "2023-04-21"
-    },
-    {
-      "name": "Parshuram Jayanti / Ramzan-Id /Id-Ul-Fitr */ Khutub-e-Ramzan * / akshaya tritiya - OPTIONAL",
-      "startDate": "2023-04-22",
-      "endDate": "2023-04-22"
-    },
-    {
-      "name": "Basava Jayanthi/  Ramjan-Id (Id-Ul-Fitra)/ Following day of Ramzan / Zarthost-no-Disho (Parsi Shahenshahi)  - OPTIONAL",
-      "startDate": "2023-04-23",
-      "endDate": "2023-04-23"
-    },
-    {
-      "name": "Shree Adhya Jagadguru Shankaracharya Jayanti / Sri Shankracharya Jayanti/ Sri Ramanujachrya Jayanti - OPTIONAL",
-      "startDate": "2023-04-25",
-      "endDate": "2023-04-25"
-    },
-    {
-      "name": "Buddha Purnima / Buddha Pournima / Birth Day of Pandit Raghunath Murmu - OPTIONAL",
-      "startDate": "2023-05-05",
-      "endDate": "2023-05-05"
-    },
-    {
-      "name": "Birthday of Guru Rabindranath Tagore / Loknayak Maharana Pratap Jayanti - OPTIONAL",
-      "startDate": "2023-05-09",
-      "endDate": "2023-05-09"
-    },
-    {
-      "name": "kevat Jayanti - OPTIONAL",
-      "startDate": "2023-05-15",
-      "endDate": "2023-05-15"
-    },
-    {
-      "name": "Maharana Pratap Jayanti / Chhatrasal Jayanti - OPTIONAL",
-      "startDate": "2023-05-22",
-      "endDate": "2023-05-22"
-    },
-    {
-      "name": "Guru Arjan Dev's Martyrdom Day / Zarthost-no-Disho (Parsi Shahenshahi) - OPTIONAL",
-      "startDate": "2023-05-23",
-      "endDate": "2023-05-23"
-    },
-    {
-      "name": "Shavuoth (Yahudi) - OPTIONAL",
-      "startDate": "2023-05-26",
-      "endDate": "2023-05-26"
-    },
-    {
-      "name": "Mahesh Jayanti - OPTIONAL",
-      "startDate": "2023-05-29",
-      "endDate": "2023-05-29"
-    },
-    {
-      "name": "Guru Arjundev's Martyrdom Day - OPTIONAL",
-      "startDate": "2023-05-30",
-      "endDate": "2023-05-30"
-    },
-    {
-      "name": "Sant Kabir Jayanti - OPTIONAL",
-      "startDate": "2023-06-04",
-      "endDate": "2023-06-04"
-    },
-    {
-      "name": "Birsa Munda Shahidi Diwas - OPTIONAL",
-      "startDate": "2023-06-09",
-      "endDate": "2023-06-09"
-    },
-    {
-      "name": "Rath Yatra / Rathayatra - OPTIONAL",
-      "startDate": "2023-06-20",
-      "endDate": "2023-06-20"
-    },
-    {
-      "name": "Veerangana Durgavati ka Balidan Diwas - OPTIONAL",
-      "startDate": "2023-06-24",
-      "endDate": "2023-06-24"
-    },
-    {
-      "name": "Eid-Ul-Adha (Edujjuha ke theek Purva ka Diwas)  - OPTIONAL",
-      "startDate": "2023-06-27",
-      "endDate": "2023-06-27"
-    },
-    {
-      "name": "Bakri Id (Id-Uz-Zuha) - OPTIONAL",
-      "startDate": "2023-06-28",
-      "endDate": "2023-06-28"
-    },
-    {
-      "name": "Hul Diwas / Eid-ul-Juha Bakrid - OPTIONAL",
-      "startDate": "2023-06-30",
-      "endDate": "2023-06-30"
-    },
-    {
-      "name": "Guru Purnima - OPTIONAL",
-      "startDate": "2023-07-03",
-      "endDate": "2023-07-03"
-    },
-    {
-      "name": "Gadeer-a-Khum - OPTIONAL",
-      "startDate": "2023-07-06",
-      "endDate": "2023-07-06"
-    },
-    {
-      "name": "EID_E Ghadeer - OPTIONAL",
-      "startDate": "2023-07-07",
-      "endDate": "2023-07-07"
-    },
-    {
-      "name": "Birth Day of Poet Bhanu Bhakt (for Darjeeling & Kalimpong District only). - OPTIONAL",
-      "startDate": "2023-07-13",
-      "endDate": "2023-07-13"
-    },
-    {
-      "name": "Gatha Gahamber (Parsi Kadi) - OPTIONAL",
-      "startDate": "2023-07-14",
-      "endDate": "2023-07-14"
-    },
-    {
-      "name": "Parsi New Year Day Eve (Parsi Kadmi) - OPTIONAL",
-      "startDate": "2023-07-16",
-      "endDate": "2023-07-16"
-    },
-    {
-      "name": "Parsi New Year Day (Parsi Kadmi) / Bonalu - OPTIONAL",
-      "startDate": "2023-07-17",
-      "endDate": "2023-07-17"
-    },
-    {
-      "name": "Khordad Sal (Parsi Kadmi) - OPTIONAL",
-      "startDate": "2023-07-22",
-      "endDate": "2023-07-22"
-    },
-    {
-      "name": "Yom-a-Ashura - OPTIONAL",
-      "startDate": "2023-07-27",
-      "endDate": "2023-07-27"
-    },
-    {
-      "name": "Tisha-be-aav (Yahudi) / 9th Moharram - OPTIONAL",
-      "startDate": "2023-07-28",
-      "endDate": "2023-07-28"
-    },
-    {
-      "name": "Last day of Muharram* / Muharram* / Moharum / Moharam (Tajiya)(By Moon) / Shahadat Imam Hussian (R.A) 10th Moharam - OPTIONAL",
-      "startDate": "2023-07-29",
-      "endDate": "2023-07-29"
-    },
-    {
-      "name": "Muharram - OPTIONAL",
-      "startDate": "2023-07-30",
-      "endDate": "2023-07-30"
-    },
-    {
-      "name": "Shaheed Udham Singh Martyrdom Day - OPTIONAL",
-      "startDate": "2023-07-31",
-      "endDate": "2023-07-31"
-    },
-    {
-      "name": "Balram Jayanti - OPTIONAL",
-      "startDate": "2023-08-05",
-      "endDate": "2023-08-05"
-    },
-    {
-      "name": "International Tribal Day  / International day of the world's indigenous people - OPTIONAL",
-      "startDate": "2023-08-09",
-      "endDate": "2023-08-09"
-    },
-    {
-      "name": "Gatha Gahamber (Parsh Shahenshahi) / Durgadas Rathore Jayanti - OPTIONAL",
-      "startDate": "2023-08-13",
-      "endDate": "2023-08-13"
-    },
-    {
-      "name": "Parsi New Year’s day/ Nauraj / Parsi New Year (Shahenshahi) - OPTIONAL",
-      "startDate": "2023-08-16",
-      "endDate": "2023-08-16"
-    },
-    {
-      "name": "Hariyali Teej - OPTIONAL",
-      "startDate": "2023-08-19",
-      "endDate": "2023-08-19"
-    },
-    {
-      "name": "Vinayaka Chaturthi - OPTIONAL",
-      "startDate": "2023-08-20",
-      "endDate": "2023-08-20"
-    },
-    {
-      "name": "Khordad Sal (Parsi Shahenshahi) / Nagpanchami - OPTIONAL",
-      "startDate": "2023-08-21",
-      "endDate": "2023-08-21"
-    },
-    {
-      "name": "Goswami Tulsidas Jayanti - OPTIONAL",
-      "startDate": "2023-08-23",
-      "endDate": "2023-08-23"
-    },
-    {
-      "name": "Varalakshmi Vratham / Varamahalakshmi Vratha - OPTIONAL",
-      "startDate": "2023-08-25",
-      "endDate": "2023-08-25"
-    },
-    {
-      "name": "Rug Upakarma / Onam Festival / Onam or Thiru Onam Day - OPTIONAL",
-      "startDate": "2023-08-29",
-      "endDate": "2023-08-29"
-    },
-    {
-      "name": "Raksha Bandhan/ Yajur Upakarma - OPTIONAL",
-      "startDate": "2023-08-30",
-      "endDate": "2023-08-30"
-    },
-    {
-      "name": "Raksha Bandhan / Sravana Purnima / Rakhi Purnima /Brahma Shri Narayan Guruji Jayanthi - OPTIONAL",
-      "startDate": "2023-08-31",
-      "endDate": "2023-08-31"
-    },
-    {
-      "name": "Kali Muhuruth - OPTIONAL",
-      "startDate": "2023-09-03",
-      "endDate": "2023-09-03"
-    },
-    {
-      "name": "Krishna Jayanthi / Janmashtami (Smarta) / Sri Krishna Janmashtami / Chehlum / Arbayeen / Thadadi - OPTIONAL",
-      "startDate": "2023-09-06",
-      "endDate": "2023-09-06"
-    },
-    {
-      "name": "Janmashtami / Sri Krishna Janmashtami / Sri Krishna Astami / Janmashtami (Vaishnva) - OPTIONAL",
-      "startDate": "2023-09-07",
-      "endDate": "2023-09-07"
-    },
-    {
-      "name": "Next day of Janmashtami / Nand Utsav / Kanya Mariyamma Jayanti - OPTIONAL",
-      "startDate": "2023-09-08",
-      "endDate": "2023-09-08"
-    },
-    {
-      "name": "Shravan Vad-12 - OPTIONAL",
-      "startDate": "2023-09-12",
-      "endDate": "2023-09-12"
-    },
-    {
-      "name": "Shravan Vad-13 - OPTIONAL",
-      "startDate": "2023-09-13",
-      "endDate": "2023-09-13"
-    },
-    {
-      "name": "Shahadat-e-Imam Husan - OPTIONAL",
-      "startDate": "2023-09-14",
-      "endDate": "2023-09-14"
-    },
-    {
-      "name": "Mahavir Swami Janma Vachan /  Rosh Hashanah - OPTIONAL",
-      "startDate": "2023-09-16",
-      "endDate": "2023-09-16"
-    },
-    {
-      "name": "Vishwakarma Jayanthi / Vishwakarma Pooja / Vinayaka Chaturthi - OPTIONAL",
-      "startDate": "2023-09-17",
-      "endDate": "2023-09-17"
-    },
-    {
-      "name": "Swarnagowri Vratham / Vinayaka Chavithi / Varasiddhi Vinayaka Vrata/ Raja Shanker Shah tatha Ragunath Shah ka Balidan Diwas - OPTIONAL",
-      "startDate": "2023-09-18",
-      "endDate": "2023-09-18"
-    },
-    {
-      "name": "Ganesh Chaturthi / Samvatsari (Chaturthi Paksha) - OPTIONAL",
-      "startDate": "2023-09-19",
-      "endDate": "2023-09-19"
-    },
-    {
-      "name": "Samwatsari - OPTIONAL",
-      "startDate": "2023-09-20",
-      "endDate": "2023-09-20"
-    },
-    {
-      "name": "Navakhai - OPTIONAL",
-      "startDate": "2023-09-22",
-      "endDate": "2023-09-22"
-    },
-    {
-      "name": "Shaheedi Divas/ Haryana War  Heroes' Martyrdom Day - OPTIONAL",
-      "startDate": "2023-09-23",
-      "endDate": "2023-09-23"
-    },
-    {
-      "name": "Eve to Kippur (Yahudi) - OPTIONAL",
-      "startDate": "2023-09-24",
-      "endDate": "2023-09-24"
-    },
-    {
-      "name": "Yom Kippur (Yahudi); / Ramdev Jayanti, Teja Dashmi & Khejarli Shahid Day / Dol Gyaras - OPTIONAL",
-      "startDate": "2023-09-25",
-      "endDate": "2023-09-25"
-    },
-    {
-      "name": "Anant Chaturdashi / Ananta Padmanabha Vrata / Milad-un-Nabi or Id-e Milad (Birthday of Prophet Mohammad) / Milad-un-Nabi / Id-E-Milad / Eid-Milad / EID / Fateha-Dwaz-Daham Miladun Nabi / Barawafat (By Moon) - OPTIONAL",
-      "startDate": "2023-09-28",
-      "endDate": "2023-09-28"
-    },
-    {
-      "name": "Succoth (Yahudi) - OPTIONAL",
-      "startDate": "2023-09-30",
-      "endDate": "2023-09-30"
-    },
-    {
-      "name": "Id-e-Maulud (Muslim Shiya) - OPTIONAL",
-      "startDate": "2023-10-03",
-      "endDate": "2023-10-03"
-    },
-    {
-      "name": "World Mental Health Day - OPTIONAL",
-      "startDate": "2023-10-10",
-      "endDate": "2023-10-10"
-    },
-    {
-      "name": "Pran Nath Jayanti - OPTIONAL",
-      "startDate": "2023-10-13",
-      "endDate": "2023-10-13"
-    },
-    {
-      "name": "Mahalaya Amavasya / Bathukamma Starting Day / Sarvpitra Moksha Amawashya - OPTIONAL",
-      "startDate": "2023-10-14",
-      "endDate": "2023-10-14"
-    },
-    {
-      "name": "Maharaja Agrasen Jayanti / Navratra Sthapana & Maharaja Agrasen Jayanti - OPTIONAL",
-      "startDate": "2023-10-15",
-      "endDate": "2023-10-15"
-    },
-    {
-      "name": "Tula Sankramana / Durga Puja, Maha Chaturthi - OPTIONAL",
-      "startDate": "2023-10-18",
-      "endDate": "2023-10-18"
-    },
-    {
-      "name": "Durga Puja, Maha Panchami - OPTIONAL",
-      "startDate": "2023-10-19",
-      "endDate": "2023-10-19"
-    },
-    {
-      "name": "Durga Puja, Maha Shashthi - OPTIONAL",
-      "startDate": "2023-10-20",
-      "endDate": "2023-10-20"
-    },
-    {
-      "name": "Dussehra (Saptami) / Durga Puja, Maha Saptami - OPTIONAL",
-      "startDate": "2023-10-21",
-      "endDate": "2023-10-21"
-    },
-    {
-      "name": "Dussehra (Mahashtami) / Durga Puja Maha Ashtami / Durgashtami - OPTIONAL",
-      "startDate": "2023-10-22",
-      "endDate": "2023-10-22"
-    },
-    {
-      "name": "Ayudha Pooja / Dussehra (Mahanavmi) / Durga Puja, Maha Nabami / Maharnavami /  - OPTIONAL",
-      "startDate": "2023-10-23",
-      "endDate": "2023-10-23"
-    },
-    {
-      "name": "Additional Day for Durga Puja / Next day of Vijay Dasami - OPTIONAL",
-      "startDate": "2023-10-25",
-      "endDate": "2023-10-25"
-    },
-    {
-      "name": "Additional Day for Durga Puja - OPTIONAL",
-      "startDate": "2023-10-26",
-      "endDate": "2023-10-26"
-    },
-    {
-      "name": "Additional Day for Durga Puja / Yaz Dahum Shareef - OPTIONAL",
-      "startDate": "2023-10-27",
-      "endDate": "2023-10-27"
-    },
-    {
-      "name": "Maharshi Valmiki Jayanthi / Lakshmi Puja / Maharaj Ajmod Dev Jayanti/ Tekchand Ji Maharaj ka Samadhi - OPTIONAL",
-      "startDate": "2023-10-28",
-      "endDate": "2023-10-28"
-    },
-    {
-      "name": "Sardar Vallabhbhai Patel's Birthday / Sardar Vallabhbhai Patel and  Acharya Narendra Dev Jayanti - OPTIONAL",
-      "startDate": "2023-10-31",
-      "endDate": "2023-10-31"
-    },
-    {
-      "name": "Karaka Chaturthi (Karva Chouth) - OPTIONAL",
-      "startDate": "2023-11-01",
-      "endDate": "2023-11-01"
-    },
-    {
-      "name": "Dr. Saiyyadna Sahab ka Janm Diwas  - OPTIONAL",
-      "startDate": "2023-11-03",
-      "endDate": "2023-11-03"
-    },
-    {
-      "name": "Dhan Terash - OPTIONAL",
-      "startDate": "2023-11-10",
-      "endDate": "2023-11-10"
-    },
-    {
-      "name": "Kali Chaudash / Naraka Chaturdhi / Dipawali (Dakshin Bhartiya) - OPTIONAL",
-      "startDate": "2023-11-11",
-      "endDate": "2023-11-11"
-    },
-    {
-      "name": "Diwali (Deepavali) / Diwali Amavasya (Laxmi Pujan)/ Naraka Chaturdashi / Kali Puja - OPTIONAL",
-      "startDate": "2023-11-12",
-      "endDate": "2023-11-12"
-    },
-    {
-      "name": "Govardhan Puja / Vishvakarma Day / Additional Day for Kali Puja / Second day of Deepavali - OPTIONAL",
-      "startDate": "2023-11-13",
-      "endDate": "2023-11-13"
-    },
-    {
-      "name": "Balipadyami, Deepavali / Additional Day for Kali Puja / Diwali (Bali Pratipada) / Vikram Samvant New Year Day - OPTIONAL",
-      "startDate": "2023-11-14",
-      "endDate": "2023-11-14"
-    },
-    {
-      "name": "Bhai Duj / Chitragupta Jayanti/ Bhaubeej / Bhratridwitiya /Birth Day of Birsa Munda / Janjatiya Gaurav Divas - OPTIONAL",
-      "startDate": "2023-11-15",
-      "endDate": "2023-11-15"
-    },
-    {
-      "name": "Day after Bhratridwitiya / Uda Devi Martyr’s Day - OPTIONAL",
-      "startDate": "2023-11-16",
-      "endDate": "2023-11-16"
-    },
-    {
-      "name": "Chhat Puja - OPTIONAL",
-      "startDate": "2023-11-18",
-      "endDate": "2023-11-18"
-    },
-    {
-      "name": "Chhat Puja / Pratihar Shashthi or Surya Shashthi (Chhat Puja) / Bhagwan Shahastrabahu Jayanti  - OPTIONAL",
-      "startDate": "2023-11-19",
-      "endDate": "2023-11-19"
-    },
-    {
-      "name": "Additional Day for Chhat Puja - OPTIONAL",
-      "startDate": "2023-11-20",
-      "endDate": "2023-11-20"
-    },
-    {
-      "name": "Jhalkari Jayanti  - OPTIONAL",
-      "startDate": "2023-11-22",
-      "endDate": "2023-11-22"
-    },
-    {
-      "name": "Namdeva Jayanti  - OPTIONAL",
-      "startDate": "2023-11-23",
-      "endDate": "2023-11-23"
-    },
-    {
-      "name": "Guru Teg Bahadur’s Martyrdom Day - OPTIONAL",
-      "startDate": "2023-11-24",
-      "endDate": "2023-11-24"
-    },
-    {
-      "name": "Guru Nanak Dev's birthday/ Guru Nanak Jayanthi / Kartik Purnima/ Kartak Sud-15 (Dev-Diwali) - OPTIONAL",
-      "startDate": "2023-11-27",
-      "endDate": "2023-11-27"
-    },
-    {
-      "name": "Huttari Festival / Huthri Festival - OPTIONAL",
-      "startDate": "2023-11-28",
-      "endDate": "2023-11-28"
-    },
-    {
-      "name": "Birthday of HZT Syed Mohammed Juvanpuri Mahdi Ma'ud (A.S) - OPTIONAL",
-      "startDate": "2023-11-29",
-      "endDate": "2023-11-29"
-    },
-    {
-      "name": "Kanakadasa Jayanti - OPTIONAL",
-      "startDate": "2023-11-30",
-      "endDate": "2023-11-30"
-    },
-    {
-      "name": "International Day of Disabled Persons - OPTIONAL",
-      "startDate": "2023-12-03",
-      "endDate": "2023-12-03"
-    },
-    {
-      "name": "Kranti SuryaTantya Bhil Balidan Diwas - OPTIONAL",
-      "startDate": "2023-12-04",
-      "endDate": "2023-12-04"
-    },
-    {
-      "name": "Guru Ghasidas Jayanti - OPTIONAL",
-      "startDate": "2023-12-18",
-      "endDate": "2023-12-18"
-    },
-    {
-      "name": "Sant Shri Jintaran Taran Jayanti - OPTIONAL",
-      "startDate": "2023-12-19",
-      "endDate": "2023-12-19"
-    },
-    {
-      "name": "Shrimad Bhagwad Gita Jayanti - OPTIONAL",
-      "startDate": "2023-12-22",
-      "endDate": "2023-12-22"
-    },
-    {
-      "name": "Chaudhary Charan Singh’s birthday - OPTIONAL",
-      "startDate": "2023-12-23",
-      "endDate": "2023-12-23"
-    },
-    {
-      "name": "Christmas Eve  - OPTIONAL",
-      "startDate": "2023-12-24",
-      "endDate": "2023-12-24"
-    },
-    {
-      "name": "Shaheed Udham Singh's Jayanti/ Boxing Day / Duttatrey Jayanti - OPTIONAL",
-      "startDate": "2023-12-26",
-      "endDate": "2023-12-26"
-    },
-    {
-      "name": "Balinath Ji Bairwa Jayanti  - OPTIONAL",
-      "startDate": "2023-12-31",
-      "endDate": "2023-12-31"
-    }
-  ]
-} else payload]]></ee:set-payload>
-			</ee:message>
+
+	<flow name="longWeekendsFlow" doc:id="a480b6f3-a86d-47af-956e-9082d6622a39" >
+		<http:listener doc:name="POST /api/long-weekends" doc:id="2f895eca-4df7-404a-949c-1b75b6fd2420" config-ref="HTTP_Listener_config" path="/api/long-weekends" allowedMethods="POST">
+			<http:response statusCode="#[vars.httpStatus default 200]" />
+		</http:listener>
+		<ee:transform doc:name="Read and validate request" doc:id="4b07217a-3e92-4c78-8f63-d7131c4a336a" >
 			<ee:variables >
-				<ee:set-variable variableName="details" ><![CDATA[output application/json
-var date = if(isEmpty(payload)) "2023-01-01" else (vars.year ++ "01-01")
+				<ee:set-variable variableName="req" ><![CDATA[%dw 2.0
+import try from dw::Runtime
+output application/java
+var q = attributes.queryParams
+fun count(name: String, max: Number = 30, dflt: String = "0") = do {
+	var v = q[name] default dflt
+	---
+	if ((v matches /\d{1,2}/) and (v as Number) <= max) v as Number else null
+}
+// casual and sick are the leave balance; use caps what one break may spend (default: the whole balance)
+var casual = count("casual")
+var sick = count("sick")
+var use = count("use", 60, "60")
+var optional = count("optional")
+var numbersOk = casual != null and sick != null and use != null and optional != null
+var casualUse = if (numbersOk) min([casual, use]) else 0
+var sickUse = if (numbersOk) min([sick, use - casualUse]) else 0
+var year = if ((q.year default "") matches /(19|20)\d\d/) q.year else null
+// ^raw so the body is read as CSV whatever Content-Type the caller sent
+var text = try(() -> payload.^raw as String { encoding: "UTF-8" }).result default ""
+// a table pasted from a web page or Excel is tab-separated; escape is a quote because Excel doubles quotes inside a quoted name
+var parsed = try(() -> read(text, "application/csv", { separator: if ((text splitBy "\n")[0] contains "\t") "\t" else ",", escape: "\"" }))
+// header names are trimmed, lower-cased and stripped of the BOM Excel adds to "CSV UTF-8" files
+var rows = (if (parsed.success and (parsed.result is Array)) parsed.result else [])
+	map ((r, i) -> (r mapObject ((v, k) -> { (lower(trim((k as String) replace "﻿" with ""))): trim(v default "") })) ++ { row: i + 2 })
+	filter ((r) -> !isEmpty(r.date) or !isEmpty(r.name) or !isEmpty(r.festival))
+// Two layouts: date,name,type with ISO dates, or an HR calendar table with Month, Date (day of month), Day and Festival columns plus ?year=
+var monthNames = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+var byMonth = rows[0].month?
+fun first3(s) = (lower(s default "") ++ "   ")[0 to 2]
+fun isoDate(r) =
+	if (!byMonth) r.date default ""
+	else if (year != null and (monthNames contains first3(r.month)) and ((r.date default "") matches /\d{1,2}/))
+		"$(year)-$(((monthNames indexOf first3(r.month)) + 1) as String { format: "00" })-$(r.date as Number as String { format: "00" })"
+	else ""
+var checked = rows map ((r) -> r ++ {
+	iso: isoDate(r),
+	dt: if (isoDate(r) matches /(19|20)\d\d-\d\d-\d\d/) try(() -> isoDate(r) as Date).result else null,
+	kind: if (isEmpty(r."type")) "FIXED" else upper(r."type")
+})
+// the Day column, when present, must agree with the calendar: it is the only guard against a wrong year
+fun problem(r) =
+	if (r.dt == null) "could not read the date '$(r.date default "")' (use yyyy-MM-dd, or Month and Date columns)"
+	else if (!(["FIXED", "OPTIONAL"] contains r.kind)) "type must be FIXED or OPTIONAL, got '$(r."type")'"
+	else if (!isEmpty(r.day) and first3(r.day) != lower(r.dt as String { format: "EEE", locale: "en" }))
+		"$(r.iso) is a $(r.dt as String { format: "EEEE", locale: "en" }), not a $(r.day) - check the year"
+	else null
+var bad = (checked map ((r) -> { row: r.row, p: problem(r) })) filter ($.p != null)
+var good = checked filter ((r) -> r.dt != null)
 ---
 {
-	"weekends": ((((0 to 365) map (value, index) -> ((date as Date) + ("P$(value)D" as Period))) map {
-		date: $,
-		day: $ as String {
-			format: "E"
-		}
-	}) filter $.day ~= "Sat" or $.day ~= "Sun").date
+	balance: { casual: casual, sick: sick },
+	casual: casualUse,
+	sick: sickUse,
+	optional: optional,
+	// the year most of the holidays fall in
+	year: ((good groupBy ($.dt.year)) pluck ((v, k) -> { y: k as String as Number, n: sizeOf(v) }) maxBy $.n).y,
+	holidays: good map { date: $.dt, name: $.name default $.festival default "", kind: $.kind },
+	problems:
+		(if (!numbersOk) ["casual, sick and optional must be whole numbers from 0 to 30, use from 0 to 60"] else [])
+		++ (if (isEmpty(rows)) ["Send the holidays as CSV with a header row: date,name,type or Month,Date,Day,Festival"]
+			else if (sizeOf(rows) > 1000) ["At most 1000 holiday rows are accepted"]
+			else if (byMonth and year == null) ["Give the year (year=YYYY): the list has Month and Date columns but no year"]
+			else (bad filter ($$ < 5)) map "Row $($.row): $($.p)")
 }]]></ee:set-variable>
-				<ee:set-variable variableName="consecutive_days" ><![CDATA[%dw 2.0
-output application/java
----
-attributes.uriParams.length as Number]]></ee:set-variable>
 			</ee:variables>
 		</ee:transform>
-		<ee:transform doc:name="Transform Message" doc:id="2702d6b7-fee3-4357-98b3-740e6abc0062" >
-			<ee:message >
-				<ee:set-payload ><![CDATA[%dw 2.0
-var holidays = flatten((payload.holidays map {
-	Date: if ( ($.endDate as Date - $.startDate as Date) as Number / 86400 > 0 ) (0 to (($.endDate as Date - $.startDate as Date) as Number / 86400) map (key, index) -> {
-		"name": $.name,
-		"Date": (($.startDate as Date) + ("P$((key) as Number)D" as Period)),
-		Day: (($.startDate as Date) + ("P$((key) as Number)D" as Period)) as String {
-			format: "E"
-		}
-	})
-    else
-      {
-		"name": $.name,
-		"Date": $.startDate,
-		Day: ($.startDate as Date) as String {
-			format: "E"
-		}
-	}
-}).Date)
-var weekends = vars.details.weekends map {
-	name: 'Weekend' ++ " " ++ ($ as Date as String {
-		format: "E"
-	}),
-	Date: $,
-	Day: $ as Date as String {
-		format: "E"
-	}
-}
-var finalReq = ((holidays ++ weekends) orderBy ((item, index) -> item.Date as Date)) groupBy ((item, index) -> item.Date) pluck (($)[0])
+		<choice doc:name="Valid request?" >
+			<when expression="#[!isEmpty(vars.req.problems)]" >
+				<set-variable variableName="httpStatus" value="#[400]" doc:name="400" />
+				<ee:transform doc:name="Errors" >
+					<ee:message >
+						<ee:set-payload ><![CDATA[%dw 2.0
 output application/json
 ---
-(((((((finalReq map (key, index) -> {
-	(key.Date): (0 to vars.consecutive_days) map (key1, index1) -> {
-		(finalReq filter $.Date ~= key.Date + ("P$((key1) as Number)D" as Period))
+{ errors: vars.req.problems }]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+			</when>
+			<otherwise >
+				<ee:transform doc:name="Plan the longest break per month" doc:id="2702d6b7-fee3-4357-98b3-740e6abc0062" >
+					<ee:message >
+						<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+var req = vars.req
+// shortcut: the calendar reaches 14 days into the neighbouring years (weekends only, unless the CSV has those dates), so a break is cut off there; widen pad if longer year-end breaks matter
+var pad = 14
+var jan1 = "$(req.year)-01-01" as Date
+var first = jan1 - ("P$(pad)D" as Period)
+var last = daysBetween(jan1, "$(req.year + 1)-01-01" as Date) + 2 * pad - 1
+var byDate = req.holidays groupBy ($.date as String)
+var days = (0 to last) map ((n) -> do {
+	var d = first + ("P$(n)D" as Period)
+	var hs = byDate[d as String] default []
+	var fixed = (hs filter ($.kind == "FIXED"))[0]
+	var h = fixed default hs[0]
+	---
+	{
+		date: d,
+		kind: if (d.dayOfWeek > 5) "weekend" else if (fixed != null) "fixed" else if (h != null) "optional" else "work",
+		name: h.name
 	}
-}) map {
-	($ mapObject ((value, key, index) -> {
-		(key): (value[0 to indexOf(value, {
-		})]) filter $ != {
-		},
-		consecutiveDays: indexOf(value, {
-		})
-	}))
-}) filter $.consecutiveDays >= vars.consecutive_days )) orderBy ((value, key) -> value.consecutiveDays))) groupBy ((item, index) -> item.consecutiveDays))[0]]]></ee:set-payload>
-			</ee:message>
-		</ee:transform>
-		<logger level="INFO" doc:name="Logger" doc:id="c24996be-c9c6-4b3b-b63f-9a7dc0d3ce7b" message="#[payload]"/>
+})
+// first and last calendar index of each month of the year
+var monthSpan = ((days map ((d, i) -> { i: i, d: d.date })) filter ($.d.year == req.year)) groupBy ($.d.month)
+
+// Longest run of days off starting at day i: weekends and fixed holidays are free, an optional holiday
+// costs one of the optional picks, any other working day costs a leave (casual first, then sick).
+// Spending in that order is optimal because a run can only grow while every working day in it is paid for.
+fun isFree(kind) = kind == "weekend" or kind == "fixed"
+fun walk(i: Number, opt: Number, casual: Number, sick: Number, taken: Array<String>): Array<String> =
+	if (i > last) taken
+	else if (isFree(days[i].kind)) walk(i + 1, opt, casual, sick, taken << days[i].kind)
+	else if (days[i].kind == "optional" and opt > 0) walk(i + 1, opt - 1, casual, sick, taken << "optional")
+	else if (casual > 0) walk(i + 1, opt, casual - 1, sick, taken << "casual")
+	else if (sick > 0) walk(i + 1, opt, casual, sick - 1, taken << "sick")
+	else taken
+
+fun runs(opt: Number, casual: Number, sick: Number) =
+	((0 to last) map ((i) -> do {
+		var taken = walk(i, opt, casual, sick, [])
+		---
+		{ from: i, to: i + sizeOf(taken) - 1, taken: taken, spent: sizeOf(taken filter ($ != "weekend" and $ != "fixed")) }
+	})) filter (!isEmpty($.taken))
+
+// Best run touching the month: longest, then fewest leaves and optional picks, then most days inside the month, then earliest.
+// A break is listed under the month it starts in. Runs that begin the day after a weekend or fixed holiday
+// are skipped, because the run starting on that free day already contains them.
+// Best: longest, then fewest leaves and optional picks, then earliest.
+fun best(rs, mFrom: Number, mTo: Number) = do {
+	var inMonth = rs filter ($.from >= mFrom and $.from <= mTo)
+	var fresh = inMonth filter ((r) -> r.from == 0 or !isFree(days[r.from - 1].kind))
+	---
+	(if (isEmpty(fresh)) inMonth else fresh) maxBy ((r) -> sizeOf(r.taken) * 100000 - r.spent * 1000 - r.from)
+}
+
+fun describe(r) = {
+	daysOff: sizeOf(r.taken),
+	from: days[r.from].date,
+	to: days[r.to].date,
+	casualLeaves: sizeOf(r.taken filter ($ == "casual")),
+	sickLeaves: sizeOf(r.taken filter ($ == "sick")),
+	optionalHolidays: sizeOf(r.taken filter ($ == "optional")),
+	days: r.taken map ((t, k) -> do {
+		var d = days[r.from + k]
+		---
+		{
+			date: d.date,
+			day: d.date as String { format: "EEE", locale: "en" },
+			"type": t,
+			(name: d.name) if (d.name != null)
+		}
+	})
+}
+
+var planned = runs(req.optional, req.casual, req.sick)
+var free = runs(0, 0, 0)
+---
+{
+	year: req.year,
+	casualLeaves: req.balance.casual,
+	sickLeaves: req.balance.sick,
+	leavesToUse: req.casual + req.sick,
+	optionalHolidays: req.optional,
+	months: (1 to 12) map ((m) -> do {
+		var span = monthSpan[m as String]
+		var mFrom = span[0].i
+		var mTo = span[-1].i
+		---
+		{
+			month: m,
+			name: days[mFrom].date as String { format: "MMMM", locale: "en" },
+			best: describe(best(planned, mFrom, mTo)),
+			withoutLeave: describe(best(free, mFrom, mTo))
+		}
+	})
+}]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+			</otherwise>
+		</choice>
+	</flow>
+
+	<flow name="webPageFlow" >
+		<http:listener doc:name="GET /*" config-ref="HTTP_Listener_config" path="/*" allowedMethods="GET">
+			<http:response statusCode="#[vars.httpStatus default 200]" />
+		</http:listener>
+		<http:load-static-resource doc:name="Serve the web page" resourceBasePath="${app.home}/web" />
+		<error-handler >
+			<on-error-continue type="HTTP:NOT_FOUND" >
+				<set-variable variableName="httpStatus" value="#[404]" doc:name="404" />
+				<set-payload value="Not found" mimeType="text/plain" doc:name="Not found" />
+			</on-error-continue>
+		</error-handler>
 	</flow>
 </mule>

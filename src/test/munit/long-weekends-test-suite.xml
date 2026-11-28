@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns="http://www.mulesoft.org/schema/mule/core"
+  xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+  xmlns:munit="http://www.mulesoft.org/schema/mule/munit"
+  xmlns:munit-tools="http://www.mulesoft.org/schema/mule/munit-tools"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+  http://www.mulesoft.org/schema/mule/munit http://www.mulesoft.org/schema/mule/munit/current/mule-munit.xsd
+  http://www.mulesoft.org/schema/mule/munit-tools http://www.mulesoft.org/schema/mule/munit-tools/current/mule-munit-tools.xsd">
+
+  <munit:config name="long-weekends-test-suite.xml" />
+
+  <!-- Expected numbers come from an independent brute-force check of every possible window in the 2023 list. -->
+  <munit:test name="plans-longest-break-per-month" description="Balance of 12 casual and 6 sick, 2 leaves to use, 2 optional picks, against the 2023 list (13 fixed, 161 optional holidays)">
+    <munit:execution>
+      <munit:set-event doc:name="POST /api/long-weekends?casual=12&amp;sick=6&amp;use=2&amp;optional=2">
+        <munit:payload value="#[readUrl('classpath://holidays-2023.csv', 'text/plain')]" mediaType="text/csv" />
+        <munit:attributes value="#[{ queryParams: { casual: '12', sick: '6', use: '2', optional: '2' } }]" />
+      </munit:set-event>
+      <flow-ref name="longWeekendsFlow" doc:name="longWeekendsFlow" />
+    </munit:execution>
+    <munit:validation>
+      <munit-tools:assert-equals actual="#[payload.year]" expected="#[2023]" doc:name="Year comes from the CSV" />
+      <munit-tools:assert-equals actual="#[payload.leavesToUse]" expected="#[2]" doc:name="Spend is capped by use" />
+      <munit-tools:assert-equals actual="#[payload.months.best.daysOff]" expected="#[[9, 6, 6, 6, 9, 9, 6, 7, 7, 9, 6, 7]]" doc:name="Longest break per month" />
+      <munit-tools:assert-equals actual="#[payload.months.withoutLeave.daysOff]" expected="#[[2, 2, 2, 3, 2, 3, 2, 2, 3, 2, 2, 3]]" doc:name="Longest break without leave" />
+      <munit-tools:assert-equals actual="#[payload.months[0].best.days.'type']" expected="#[['weekend', 'weekend', 'optional', 'casual', 'optional', 'fixed', 'casual', 'weekend', 'weekend']]" doc:name="January: 21 to 29 Jan around Republic Day" />
+    </munit:validation>
+  </munit:test>
+
+  <munit:test name="rejects-bad-rows-with-400" description="A row with a non-ISO date is reported, not silently dropped">
+    <munit:execution>
+      <munit:set-event doc:name="POST with a dd/MM/yyyy date">
+        <munit:payload value="#[&quot;date,name,type\n26/01/2023,Republic Day,FIXED\n2023-05-01,May Day,FIXED\n&quot;]" mediaType="text/csv" />
+        <munit:attributes value="#[{ queryParams: {} }]" />
+      </munit:set-event>
+      <flow-ref name="longWeekendsFlow" doc:name="longWeekendsFlow" />
+    </munit:execution>
+    <munit:validation>
+      <munit-tools:assert-equals actual="#[vars.httpStatus]" expected="#[400]" doc:name="400" />
+      <munit-tools:assert-equals actual="#[payload.errors]" expected="#[[&quot;Row 2: could not read the date '26/01/2023' (use yyyy-MM-dd, or Month and Date columns)&quot;]]" doc:name="Names the bad row" />
+    </munit:validation>
+  </munit:test>
+
+  <munit:test name="reads-pasted-hr-calendar-table" description="Tab-separated Month/Date/Day/Festival table, as copied from an HR page, with the year as a parameter">
+    <munit:execution>
+      <munit:set-event doc:name="POST pasted table, year=2023, 2 casual leaves">
+        <munit:payload value="#[&quot;S No\tMonth\tDate\tDay\tFestival\n1\tJanuary\t26\tThursday\tRepublic Day\n2\tMay\t1\tMonday\tMay Day\n&quot;]" mediaType="text/csv" />
+        <munit:attributes value="#[{ queryParams: { year: '2023', casual: '2' } }]" />
+      </munit:set-event>
+      <flow-ref name="longWeekendsFlow" doc:name="longWeekendsFlow" />
+    </munit:execution>
+    <munit:validation>
+      <munit-tools:assert-equals actual="#[payload.year]" expected="#[2023]" doc:name="Year from the parameter" />
+      <munit-tools:assert-equals actual="#[payload.months[0].best.days.'type']" expected="#[['casual', 'fixed', 'casual', 'weekend', 'weekend']]" doc:name="January: leave either side of Republic Day, then the weekend" />
+      <munit-tools:assert-equals actual="#[payload.months[0].best.days[1].name]" expected="#['Republic Day']" doc:name="Festival column is the name" />
+    </munit:validation>
+  </munit:test>
+
+  <munit:test name="rejects-wrong-year-for-hr-table" description="The Day column disagrees with the calendar when the year is wrong">
+    <munit:execution>
+      <munit:set-event doc:name="POST a 2023 table with year=2024">
+        <munit:payload value="#[&quot;Month,Date,Day,Festival\nJanuary,26,Thursday,Republic Day\n&quot;]" mediaType="text/csv" />
+        <munit:attributes value="#[{ queryParams: { year: '2024' } }]" />
+      </munit:set-event>
+      <flow-ref name="longWeekendsFlow" doc:name="longWeekendsFlow" />
+    </munit:execution>
+    <munit:validation>
+      <munit-tools:assert-equals actual="#[vars.httpStatus]" expected="#[400]" doc:name="400" />
+      <munit-tools:assert-equals actual="#[payload.errors]" expected="#[['Row 2: 2024-01-26 is a Friday, not a Thursday - check the year']]" doc:name="Says to check the year" />
+    </munit:validation>
+  </munit:test>
+</mule>
