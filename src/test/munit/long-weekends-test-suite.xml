@@ -54,6 +54,9 @@
       <munit-tools:assert-equals actual="#[payload.year]" expected="#[2023]" doc:name="Year from the parameter" />
       <munit-tools:assert-equals actual="#[payload.months[0].best.days.'type']" expected="#[['casual', 'fixed', 'casual', 'weekend', 'weekend']]" doc:name="January: leave either side of Republic Day, then the weekend" />
       <munit-tools:assert-equals actual="#[payload.months[0].best.days[1].name]" expected="#['Republic Day']" doc:name="Festival column is the name" />
+      <munit-tools:assert-equals actual="#[payload.months[0].best.alternatives.from]" expected="#[['2023-01-26']]" doc:name="January: Republic Day to Monday is as long for the same leave" />
+      <munit-tools:assert-equals actual="#[[payload.months[1].best.from] ++ payload.months[1].best.alternatives.from]" expected="#[['2023-02-02', '2023-02-03', '2023-02-04', '2023-02-09', '2023-02-10', '2023-02-11', '2023-02-16', '2023-02-17', '2023-02-18', '2023-02-23', '2023-02-24', '2023-02-25']]" doc:name="February has no holiday: every weekend is offered, with the leave before, around or after it" />
+      <munit-tools:assert-equals actual="#[payload.months[1].withoutLeave.alternatives.from]" expected="#[['2023-02-11', '2023-02-18', '2023-02-25']]" doc:name="February without leave: the other three weekends" />
     </munit:validation>
   </munit:test>
 

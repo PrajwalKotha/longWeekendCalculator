@@ -89,9 +89,10 @@ Response (one entry per month, trimmed here):
           { "date": "2023-01-23", "day": "Mon", "type": "optional", "name": "Netaji's Birthday" },
           { "date": "2023-01-24", "day": "Tue", "type": "casual" },
           { "date": "2023-01-26", "day": "Thu", "type": "fixed", "name": "Republic Day" }
-        ]
+        ],
+        "alternatives": []
       },
-      "withoutLeave": { "daysOff": 2, "from": "2023-01-07", "to": "2023-01-08", "days": [] }
+      "withoutLeave": { "daysOff": 2, "from": "2023-01-07", "to": "2023-01-08", "days": [], "alternatives": [] }
     }
   ]
 }
@@ -107,6 +108,8 @@ A bad request gets `400` with `{ "errors": ["Row 3: ..."] }`.
   not a plan for spending the balance across the year.
 - A break is listed under the month it starts in. The winner is the longest; ties go to the one that spends the
   fewest leaves and picks, then the earliest.
-- `withoutLeave` is the longest break in the month that costs nothing.
+- `alternatives` holds every other break in the month that is as long and costs the same, in the same shape as
+  `best`. In a month with no holiday that is every weekend, with the leave before it or after it.
+- `withoutLeave` is the longest break in the month that costs nothing; it has its own `alternatives`.
 - The calendar reaches 14 days into the neighbouring years, so a break that runs past mid-January of the next
   year is cut off there.

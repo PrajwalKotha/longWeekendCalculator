@@ -144,16 +144,21 @@ fun runs(opt: Number, casual: Number, sick: Number) =
 		{ from: i, to: i + sizeOf(taken) - 1, taken: taken, spent: sizeOf(taken filter ($ != "weekend" and $ != "fixed")) }
 	})) filter (!isEmpty($.taken))
 
-// Best run touching the month: longest, then fewest leaves and optional picks, then most days inside the month, then earliest.
 // A break is listed under the month it starts in. Runs that begin the day after a weekend or fixed holiday
 // are skipped, because the run starting on that free day already contains them.
-// Best: longest, then fewest leaves and optional picks, then earliest.
+// Best: longest, then fewest leaves and optional picks. Every run in the month that ties on both is returned,
+// earliest first: in a month without holidays each weekend is as good as the next, with the leave before or after it.
 fun best(rs, mFrom: Number, mTo: Number) = do {
 	var inMonth = rs filter ($.from >= mFrom and $.from <= mTo)
 	var fresh = inMonth filter ((r) -> r.from == 0 or !isFree(days[r.from - 1].kind))
+	var pool = if (isEmpty(fresh)) inMonth else fresh
+	var top = pool maxBy ((r) -> sizeOf(r.taken) * 100000 - r.spent * 1000 - r.from)
 	---
-	(if (isEmpty(fresh)) inMonth else fresh) maxBy ((r) -> sizeOf(r.taken) * 100000 - r.spent * 1000 - r.from)
+	pool filter ((r) -> sizeOf(r.taken) == sizeOf(top.taken) and r.spent == top.spent)
 }
+
+// the earliest of the tied runs, with the others as its alternatives
+fun describeAll(rs) = describe(rs[0]) ++ { alternatives: (rs filter ((r, i) -> i > 0)) map ((r) -> describe(r)) }
 
 fun describe(r) = {
 	daysOff: sizeOf(r.taken),
@@ -191,8 +196,8 @@ var free = runs(0, 0, 0)
 		{
 			month: m,
 			name: days[mFrom].date as String { format: "MMMM", locale: "en" },
-			best: describe(best(planned, mFrom, mTo)),
-			withoutLeave: describe(best(free, mFrom, mTo))
+			best: describeAll(best(planned, mFrom, mTo)),
+			withoutLeave: describeAll(best(free, mFrom, mTo))
 		}
 	})
 }]]></ee:set-payload>

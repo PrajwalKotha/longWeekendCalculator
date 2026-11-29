@@ -202,12 +202,14 @@ function planLongWeekends(text, q) {
     return out;
   };
   // A break is listed under the month it starts in; runs starting the day after a free day are skipped
-  // because the run from that free day contains them. Best: longest, fewest leaves and picks, earliest.
+  // because the run from that free day contains them. Best: longest, fewest leaves and picks. Every run in the
+  // month that ties on both is returned, earliest first.
   const best = (rs, month) => {
     const inMonth = rs.filter(r => days[r.from].d.getUTCFullYear() === planYear && days[r.from].d.getUTCMonth() === month);
     const fresh = inMonth.filter(r => r.from === 0 || !isFree(days[r.from - 1].kind));
-    const score = r => r.taken.length * 100000 - r.spent * 1000 - r.from;
-    return (fresh.length ? fresh : inMonth).reduce((a, b) => (score(b) > score(a) ? b : a));
+    const pool = fresh.length ? fresh : inMonth, score = r => r.taken.length * 100000 - r.spent * 1000 - r.from;
+    const top = pool.reduce((a, b) => (score(b) > score(a) ? b : a));
+    return pool.filter(r => r.taken.length === top.taken.length && r.spent === top.spent);
   };
   const describe = r => ({
     daysOff: r.taken.length,
@@ -222,10 +224,12 @@ function planLongWeekends(text, q) {
       return o;
     })
   });
+  // the earliest of the tied runs, with the others as its alternatives
+  const describeAll = rs => ({ ...describe(rs[0]), alternatives: rs.slice(1).map(describe) });
   const planned = runs(optional, casualUse, sickUse), free = runs(0, 0, 0);
   return { status: 200, body: {
     year: planYear, casualLeaves: casual, sickLeaves: sick, leavesToUse: casualUse + sickUse, optionalHolidays: optional,
-    months: MONTHS.map((name, m) => ({ month: m + 1, name, best: describe(best(planned, m)), withoutLeave: describe(best(free, m)) }))
+    months: MONTHS.map((name, m) => ({ month: m + 1, name, best: describeAll(best(planned, m)), withoutLeave: describeAll(best(free, m)) }))
   } };
 }
 if (typeof module !== "undefined") module.exports = planLongWeekends;
@@ -292,10 +296,20 @@ function render(data) {
       apply.append(el("li", "", fmt(d.date) + " – " + LABEL[d.type].toLowerCase() + (d.name ? " (" + d.name + ")" : "")));
     const spent = [b.casualLeaves && plural(b.casualLeaves, "casual leave"), b.sickLeaves && plural(b.sickLeaves, "sick leave"),
                    b.optionalHolidays && plural(b.optionalHolidays, "optional holiday")].filter(Boolean).join(", ");
-    const w = m.withoutLeave;
+    // every other break in the month that is as long for the same leave, e.g. the Friday before or the Monday after each weekend
+    const others = el("ul", "apply");
+    for (const a of b.alternatives || []) {
+      const paid = a.days.filter(d => d.type !== "weekend" && d.type !== "fixed");
+      others.append(el("li", "", fmt(a.from) + " → " + fmt(a.to) + (!paid.length ? ""
+        : " – take " + (paid.length > 4 ? "the " + paid.length + " working days in it" : paid.map(d => d.day + " " + +d.date.slice(8)).join(", ")))));
+    }
+    const w = m.withoutLeave, more = (w.alternatives || []).length;
     card.append(h, el("div", "big", plural(b.daysOff, "day")), el("p", "", fmt(b.from) + " → " + fmt(b.to)),
-      chips, el("p", "muted", spent ? "Uses " + spent + "." : "No leave needed."), apply,
-      el("p", "muted", "Without any leave: " + plural(w.daysOff, "day") + " (" + fmt(w.from) + " → " + fmt(w.to) + ")"));
+      chips, el("p", "muted", spent ? "Uses " + spent + "." : "No leave needed."), apply);
+    if (others.children.length)
+      card.append(el("p", "muted", plural(others.children.length, "other way") + " to get " + plural(b.daysOff, "day") + ":"), others);
+    card.append(el("p", "muted", "Without any leave: " + plural(w.daysOff, "day") + " (" + fmt(w.from) + " → " + fmt(w.to)
+      + (more ? ", and " + plural(more, "more time") : "") + ")"));
     return card;
   }));
   $("results").hidden = false;
