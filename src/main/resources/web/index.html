@@ -38,22 +38,25 @@
   @media (prefers-color-scheme: dark) { #error { color: #ff8a80; } }
   .legend { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin: 1rem 0; font-size: .85rem; }
   .legend span::before { content: ""; display: inline-block; width: .9em; height: .9em; border-radius: 3px; margin-right: .35em; vertical-align: -.1em; background: var(--c); }
-  #months { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; align-items: start; }
-  article { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.1rem; }
+  #months { display: grid; gap: 1rem; }
+  /* a month is one row: its summary on the left, every equally long break side by side on the right */
+  article { display: grid; grid-template-columns: 12rem 1fr; gap: .75rem 1.5rem; align-items: start;
+            background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.1rem; }
+  @media (max-width: 640px) { article { grid-template-columns: 1fr; } }
   article.top { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
   article h2 { margin: 0; font-size: 1rem; display: flex; justify-content: space-between; align-items: center; }
   .badge { font-size: .7rem; font-weight: 700; color: #fff; background: #0b6bcb; padding: .1rem .5rem; border-radius: 99px; }
   .big { font-size: 2rem; font-weight: 700; line-height: 1.2; }
-  .chips { display: flex; flex-wrap: wrap; gap: 4px; margin: .6rem 0; padding: 0; list-style: none; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; margin: .3rem 0 0; padding: 0; list-style: none; }
   .chips li { background: var(--c); color: var(--chip-text); border-radius: 6px; padding: .15rem .4rem; font-size: .75rem; text-align: center; min-width: 2.6rem; }
   .chips b { display: block; font-size: .95rem; }
-  .apply { margin: .4rem 0 0; padding-left: 1.1rem; font-size: .88rem; }
-  .opts { display: grid; gap: 1rem 1.5rem; margin: .7rem 0; }
-  .opts .chips { margin: .3rem 0; }
-  /* one month on its own: the card takes the full width and its options sit side by side */
-  #months .wide { grid-column: 1 / -1; }
+  /* a bar under the days you apply for, so they do not differ from weekends by colour alone */
+  .chips .casual, .chips .sick, .chips .optional, .legend .bar::before { box-shadow: inset 0 -3px 0 var(--accent); }
+  /* --n is the length of the break in days: a column is wide enough to keep its chips on one line */
+  .opts { display: grid; gap: .9rem 1.2rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(11.75rem, calc(var(--n) * 2.9rem))), 1fr)); }
+  .opts p { margin: 0; font-size: .92rem; }
+  .opts .muted { margin-top: .2rem; font-size: .8rem; }
   #months h3 { margin: .75rem 0 0; font-size: 1.1rem; }
-  article.wide .opts { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
   .counts { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: .5rem; margin: 0; padding: 0; list-style: none; align-items: start; }
   .counts li { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: .5rem .7rem; font-size: .85rem; }
   .counts li.top { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
@@ -119,7 +122,7 @@
     <h2 id="summary"></h2>
     <div class="legend" aria-hidden="true">
       <span class="weekend">Weekend</span><span class="fixed">Fixed holiday</span><span class="optional">Optional holiday</span>
-      <span class="casual">Casual leave</span><span class="sick">Sick leave</span>
+      <span class="casual">Casual leave</span><span class="sick">Sick leave</span><span class="bar">Bar: a day you apply for</span>
     </div>
     <div id="months"></div>
   </section>
@@ -295,18 +298,19 @@ async function plan(text, q) {
   return planLongWeekends(text, q);
 }
 
-// one break: its dates, a chip per day, and what to apply for
+// one break: its dates and a chip per day, with any holidays in it named underneath
 function block(b) {
-  const box = el("div"), chips = el("ul", "chips"), apply = el("ul", "apply");
+  const box = el("div"), chips = el("ul", "chips");
   for (const d of b.days) {
     const li = el("li", d.type);
     li.title = LABEL[d.type] + (d.name ? ": " + d.name : "");
     li.append(d.day, el("b", "", String(+d.date.slice(8))));
     li.setAttribute("aria-label", fmt(d.date) + ", " + li.title);
     chips.append(li);
-    if (d.type !== "weekend") apply.append(el("li", "", fmt(d.date) + " – " + LABEL[d.type].toLowerCase() + (d.name ? " (" + d.name + ")" : "")));
   }
-  box.append(el("p", "", fmt(b.from) + " → " + fmt(b.to)), chips, apply);
+  const named = b.days.filter(d => d.name).map(d => d.day + " " + +d.date.slice(8) + ": " + d.name).join(", ");
+  box.append(el("p", "", fmt(b.from) + " → " + fmt(b.to)), chips);
+  if (named) box.append(el("p", "muted", named));
   return box;
 }
 
@@ -315,18 +319,19 @@ function render(data) {
   const top = Math.max(...data.months.map(m => m.best.daysOff)), only = +$("month").value;
   const card = m => {
     // the best break and every other one in the month that is as long for the same leave, all drawn the same way
-    const b = m.best, all = [b, ...(b.alternatives || [])], a = el("article", (b.daysOff === top ? "top" : "") + (m.month === only ? " wide" : ""));
+    const b = m.best, all = [b, ...(b.alternatives || [])], a = el("article", b.daysOff === top ? "top" : ""), sum = el("div");
     const h = el("h2", "", m.name);
     if (b.daysOff === top) h.append(el("span", "badge", "Longest"));
     const spent = [b.casualLeaves && plural(b.casualLeaves, "casual leave"), b.sickLeaves && plural(b.sickLeaves, "sick leave"),
                    b.optionalHolidays && plural(b.optionalHolidays, "optional holiday")].filter(Boolean).join(", ");
     const opts = el("div", "opts"), w = m.withoutLeave, more = (w.alternatives || []).length;
+    opts.style.setProperty("--n", b.daysOff);
     opts.append(...all.map(block));
-    a.append(h, el("div", "big", plural(b.daysOff, "day")),
-      el("p", "muted", (spent ? "Uses " + spent + "." : "No leave needed.") + (all.length > 1 ? " " + all.length + " ways to take it:" : "")),
-      opts,
+    sum.append(h, el("div", "big", plural(b.daysOff, "day")),
+      el("p", "muted", (spent ? "Uses " + spent + "." : "No leave needed.") + (all.length > 1 ? " " + all.length + " ways to take it." : "")),
       el("p", "muted", "Without any leave: " + plural(w.daysOff, "day") + " (" + fmt(w.from) + " → " + fmt(w.to)
         + (more ? ", and " + plural(more, "more time") : "") + ")"));
+    a.append(sum, opts);
     return a;
   };
   if (!only) {
@@ -334,7 +339,7 @@ function render(data) {
     $("months").replaceChildren(...data.months.map(card));
   } else {
     // one month in full, then just the day count of every month below it so the longest stays in view
-    const m = data.months[only - 1], counts = el("ul", "counts wide");
+    const m = data.months[only - 1], counts = el("ul", "counts");
     for (const x of data.months) {
       const li = el("li", x.best.daysOff === top ? "top" : "", x.name);
       if (x === m) li.setAttribute("aria-current", "true");
@@ -343,7 +348,7 @@ function render(data) {
       counts.append(li);
     }
     $("summary").textContent = m.name + " " + data.year + ": up to " + plural(m.best.daysOff, "day") + " off in a row";
-    $("months").replaceChildren(card(m), el("h3", "wide", "Every month of " + data.year + " – longest: " + plural(top, "day") + " off in a row"), counts);
+    $("months").replaceChildren(card(m), el("h3", "", "Every month of " + data.year + " – longest: " + plural(top, "day") + " off in a row"), counts);
   }
   $("results").hidden = false;
 }
