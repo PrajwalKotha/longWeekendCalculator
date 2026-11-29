@@ -42,7 +42,7 @@
   /* a month is one row: its summary on the left, every equally long break side by side on the right */
   article { display: grid; grid-template-columns: 12rem 1fr; gap: .75rem 1.5rem; align-items: start;
             background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.1rem; }
-  @media (max-width: 640px) { article { grid-template-columns: 1fr; } }
+  @media (max-width: 900px) { article { grid-template-columns: 1fr; } }
   article.top { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
   article h2 { margin: 0; font-size: 1rem; display: flex; justify-content: space-between; align-items: center; }
   .badge { font-size: .7rem; font-weight: 700; color: #fff; background: #0b6bcb; padding: .1rem .5rem; border-radius: 99px; }
@@ -56,6 +56,11 @@
   .opts { display: grid; gap: .9rem 1.2rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(11.75rem, calc(var(--n) * 2.9rem))), 1fr)); }
   .opts p { margin: 0; font-size: .92rem; }
   .opts .muted { margin-top: .2rem; font-size: .8rem; }
+  /* phones: smaller chips, so two short breaks still fit side by side */
+  @media (max-width: 480px) {
+    .chips li { min-width: 2rem; padding: .15rem .2rem; }
+    .opts { gap: .8rem .6rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--n) * 2.3rem)), 1fr)); }
+  }
   #months h3 { margin: .75rem 0 0; font-size: 1.1rem; }
   .counts { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: .5rem; margin: 0; padding: 0; list-style: none; align-items: start; }
   .counts li { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: .5rem .7rem; font-size: .85rem; }
@@ -286,15 +291,18 @@ $("form").addEventListener("submit", async e => {
   }
 });
 
-// Served by the Mule app, the page calls its API. On a static host there is no API (the POST comes back
-// 404/405/501 or fails), so the same plan is computed in the browser by planner.js.
+// Served by the Mule app, the page calls its API. On a static host there is no API, so the same plan is computed
+// in the browser. The first call asks with an empty body (the Mule app answers 400, a static host 404/405/501),
+// so on a static host the holiday list never leaves the browser.
 let hasApi;
 async function plan(text, q) {
-  if (hasApi !== false) try {
-    const res = await fetch("api/long-weekends?" + new URLSearchParams(q), { method: "POST", headers: { "Content-Type": "text/csv" }, body: text });
-    if (![404, 405, 501].includes(res.status)) { hasApi = true; return { status: res.status, body: await res.json().catch(() => ({})) }; }
-  } catch { /* no API reachable */ }
-  hasApi = false;
+  try {
+    if (hasApi === undefined) hasApi = ![404, 405, 501].includes((await fetch("api/long-weekends", { method: "POST" })).status);
+    if (hasApi) {
+      const res = await fetch("api/long-weekends?" + new URLSearchParams(q), { method: "POST", headers: { "Content-Type": "text/csv" }, body: text });
+      return { status: res.status, body: await res.json().catch(() => ({})) };
+    }
+  } catch { hasApi = false; }
   return planLongWeekends(text, q);
 }
 
@@ -309,7 +317,8 @@ function block(b) {
     chips.append(li);
   }
   const named = b.days.filter(d => d.name).map(d => d.day + " " + +d.date.slice(8) + ": " + d.name).join(", ");
-  box.append(el("p", "", fmt(b.from) + " → " + fmt(b.to)), chips);
+  // within one month the month is named once: "Thu 4 → Sun 7 Feb"
+  box.append(el("p", "", (b.from.slice(0, 7) === b.to.slice(0, 7) ? fmt(b.from).replace(/ \S+$/, "") : fmt(b.from)) + " → " + fmt(b.to)), chips);
   if (named) box.append(el("p", "muted", named));
   return box;
 }
