@@ -63,9 +63,11 @@
   }
   #months h3 { margin: .75rem 0 0; font-size: 1.1rem; }
   .counts { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: .5rem; margin: 0; padding: 0; list-style: none; align-items: start; }
-  .counts li { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: .5rem .7rem; font-size: .85rem; }
-  .counts li.top { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-  .counts li[aria-current] { background: var(--weekend); }
+  .counts button { display: block; width: 100%; text-align: left; font-weight: 400; color: inherit; background: var(--card);
+                   border: 1px solid var(--line); border-radius: 10px; padding: .5rem .7rem; font-size: .85rem; }
+  .counts button:hover, .counts button.top { border-color: var(--accent); }
+  .counts button.top { box-shadow: 0 0 0 1px var(--accent); }
+  .counts button[aria-current] { background: var(--weekend); }
   .counts b { display: block; font-size: 1.15rem; }
   .weekend { --c: var(--weekend); } .fixed { --c: var(--fixed); } .optional { --c: var(--optional); }
   .casual { --c: var(--casual); } .sick { --c: var(--sick); }
@@ -350,10 +352,14 @@ function render(data) {
     // one month in full, then just the day count of every month below it so the longest stays in view
     const m = data.months[only - 1], counts = el("ul", "counts");
     for (const x of data.months) {
-      const li = el("li", x.best.daysOff === top ? "top" : "", x.name);
-      if (x === m) li.setAttribute("aria-current", "true");
-      li.append(el("b", "", plural(x.best.daysOff, "day")));
-      if (x.best.daysOff === top) li.append(el("span", "badge", "Longest"));
+      const li = el("li"), btn = el("button", x.best.daysOff === top ? "top" : "", x.name);
+      btn.type = "button";
+      if (x === m) btn.setAttribute("aria-current", "true");
+      btn.append(el("b", "", plural(x.best.daysOff, "day")));
+      if (x.best.daysOff === top) btn.append(el("span", "badge", "Longest"));
+      // a tile opens its month; focus follows to the same tile in the redrawn strip
+      btn.onclick = () => { $("month").value = x.month; render(data); $("months").querySelector("[aria-current]").focus(); };
+      li.append(btn);
       counts.append(li);
     }
     $("summary").textContent = m.name + " " + data.year + ": up to " + plural(m.best.daysOff, "day") + " off in a row";
