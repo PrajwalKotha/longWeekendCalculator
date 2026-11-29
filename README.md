@@ -21,7 +21,9 @@ The port is the `http.port` property (default 8082; CloudHub sets it for you).
 
 `GET /` serves `src/main/resources/web/index.html`. Choose a CSV file or paste the holiday table, give the year,
 your casual and sick leave balance, how many leaves you want to use on one break, and how many optional holidays
-you may take.
+you may take. Each month's card draws every equally long break day by day. "Month to show" narrows the page to one
+month, with the longest break of the year kept below it; that filter is in the page only, the API always returns
+all twelve months.
 
 The page is a single file and also works on a static host with no Mule runtime behind it: when the API does not
 answer it computes the same plan in the browser. The Mule flow is the reference; the script in the page mirrors it.

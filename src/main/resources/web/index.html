@@ -29,7 +29,7 @@
          background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1.25rem; margin: 1.25rem 0; }
   form .file { grid-column: 1 / -1; }
   label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: .3rem; }
-  input, textarea { width: 100%; padding: .55rem .6rem; font: inherit; color: inherit; background: var(--bg);
+  input, textarea, select { width: 100%; padding: .55rem .6rem; font: inherit; color: inherit; background: var(--bg);
           border: 1px solid var(--line); border-radius: 8px; }
   button { padding: .65rem 1rem; font: inherit; font-weight: 600; color: #fff; background: #0b6bcb; border: 0; border-radius: 8px; cursor: pointer; }
   button:disabled { opacity: .6; cursor: progress; }
@@ -38,7 +38,7 @@
   @media (prefers-color-scheme: dark) { #error { color: #ff8a80; } }
   .legend { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin: 1rem 0; font-size: .85rem; }
   .legend span::before { content: ""; display: inline-block; width: .9em; height: .9em; border-radius: 3px; margin-right: .35em; vertical-align: -.1em; background: var(--c); }
-  #months { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; }
+  #months { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; align-items: start; }
   article { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.1rem; }
   article.top { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
   article h2 { margin: 0; font-size: 1rem; display: flex; justify-content: space-between; align-items: center; }
@@ -48,6 +48,12 @@
   .chips li { background: var(--c); color: var(--chip-text); border-radius: 6px; padding: .15rem .4rem; font-size: .75rem; text-align: center; min-width: 2.6rem; }
   .chips b { display: block; font-size: .95rem; }
   .apply { margin: .4rem 0 0; padding-left: 1.1rem; font-size: .88rem; }
+  .opts { display: grid; gap: 1rem 1.5rem; margin: .7rem 0; }
+  .opts .chips { margin: .3rem 0; }
+  /* one month on its own: the card takes the full width and its options sit side by side */
+  #months .wide { grid-column: 1 / -1; }
+  #months h3 { margin: .75rem 0 0; font-size: 1.1rem; }
+  article.wide .opts { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
   .weekend { --c: var(--weekend); } .fixed { --c: var(--fixed); } .optional { --c: var(--optional); }
   .casual { --c: var(--casual); } .sick { --c: var(--sick); }
 </style>
@@ -93,6 +99,10 @@
     <div>
       <label for="optional">Optional holidays</label>
       <input id="optional" type="number" min="0" max="30" value="0" required>
+    </div>
+    <div>
+      <label for="month">Month to show</label>
+      <select id="month"><option value="">All months</option></select>
     </div>
     <button id="go">Find long weekends</button>
   </form>
@@ -243,6 +253,10 @@ const LABEL = { weekend: "Weekend", fixed: "Fixed holiday", optional: "Optional 
 $("year").value = new Date().getFullYear() + (new Date().getMonth() > 9 ? 1 : 0);
 $("sample").href = "data:text/csv;charset=utf-8," + encodeURIComponent("Month,Date,Festival,Type\nJanuary,1,New Year's Day,FIXED\nJanuary,26,Republic Day,FIXED\nApril,14,Dr Ambedkar Jayanti,OPTIONAL\nMay,1,May Day,FIXED\nAugust,15,Independence Day,FIXED\nOctober,2,Gandhi Jayanti,FIXED\nDecember,24,Christmas Eve,OPTIONAL\nDecember,25,Christmas,FIXED\n");
 const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+for (let m = 0; m < 12; m++) $("month").append(new Option(new Date(2000, m).toLocaleDateString("en-GB", { month: "long" }), m + 1));
+// picking another month redraws the plan already on screen, without asking for it again
+let lastData;
+$("month").addEventListener("change", () => { if (lastData && !$("results").hidden) render(lastData); });
 
 $("form").addEventListener("submit", async e => {
   e.preventDefault();
@@ -276,42 +290,51 @@ async function plan(text, q) {
   return planLongWeekends(text, q);
 }
 
+// one break: its dates, a chip per day, and what to apply for
+function block(b) {
+  const box = el("div"), chips = el("ul", "chips"), apply = el("ul", "apply");
+  for (const d of b.days) {
+    const li = el("li", d.type);
+    li.title = LABEL[d.type] + (d.name ? ": " + d.name : "");
+    li.append(d.day, el("b", "", String(+d.date.slice(8))));
+    li.setAttribute("aria-label", fmt(d.date) + ", " + li.title);
+    chips.append(li);
+    if (d.type !== "weekend") apply.append(el("li", "", fmt(d.date) + " – " + LABEL[d.type].toLowerCase() + (d.name ? " (" + d.name + ")" : "")));
+  }
+  box.append(el("p", "", fmt(b.from) + " → " + fmt(b.to)), chips, apply);
+  return box;
+}
+
 function render(data) {
-  const top = Math.max(...data.months.map(m => m.best.daysOff));
-  $("summary").textContent = data.year + ": up to " + plural(top, "day") + " off in a row";
-  $("months").replaceChildren(...data.months.map(m => {
-    const b = m.best, card = el("article", b.daysOff === top ? "top" : "");
+  lastData = data;
+  const top = Math.max(...data.months.map(m => m.best.daysOff)), only = +$("month").value;
+  const card = m => {
+    // the best break and every other one in the month that is as long for the same leave, all drawn the same way
+    const b = m.best, all = [b, ...(b.alternatives || [])], a = el("article", (b.daysOff === top ? "top" : "") + (m.month === only ? " wide" : ""));
     const h = el("h2", "", m.name);
     if (b.daysOff === top) h.append(el("span", "badge", "Longest"));
-    const chips = el("ul", "chips");
-    for (const d of b.days) {
-      const li = el("li", d.type);
-      li.title = LABEL[d.type] + (d.name ? ": " + d.name : "");
-      li.append(d.day, el("b", "", String(+d.date.slice(8))));
-      li.setAttribute("aria-label", fmt(d.date) + ", " + li.title);
-      chips.append(li);
-    }
-    const apply = el("ul", "apply");
-    for (const d of b.days) if (d.type !== "weekend")
-      apply.append(el("li", "", fmt(d.date) + " – " + LABEL[d.type].toLowerCase() + (d.name ? " (" + d.name + ")" : "")));
     const spent = [b.casualLeaves && plural(b.casualLeaves, "casual leave"), b.sickLeaves && plural(b.sickLeaves, "sick leave"),
                    b.optionalHolidays && plural(b.optionalHolidays, "optional holiday")].filter(Boolean).join(", ");
-    // every other break in the month that is as long for the same leave, e.g. the Friday before or the Monday after each weekend
-    const others = el("ul", "apply");
-    for (const a of b.alternatives || []) {
-      const paid = a.days.filter(d => d.type !== "weekend" && d.type !== "fixed");
-      others.append(el("li", "", fmt(a.from) + " → " + fmt(a.to) + (!paid.length ? ""
-        : " – take " + (paid.length > 4 ? "the " + paid.length + " working days in it" : paid.map(d => d.day + " " + +d.date.slice(8)).join(", ")))));
-    }
-    const w = m.withoutLeave, more = (w.alternatives || []).length;
-    card.append(h, el("div", "big", plural(b.daysOff, "day")), el("p", "", fmt(b.from) + " → " + fmt(b.to)),
-      chips, el("p", "muted", spent ? "Uses " + spent + "." : "No leave needed."), apply);
-    if (others.children.length)
-      card.append(el("p", "muted", plural(others.children.length, "other way") + " to get " + plural(b.daysOff, "day") + ":"), others);
-    card.append(el("p", "muted", "Without any leave: " + plural(w.daysOff, "day") + " (" + fmt(w.from) + " → " + fmt(w.to)
-      + (more ? ", and " + plural(more, "more time") : "") + ")"));
-    return card;
-  }));
+    const opts = el("div", "opts"), w = m.withoutLeave, more = (w.alternatives || []).length;
+    opts.append(...all.map(block));
+    a.append(h, el("div", "big", plural(b.daysOff, "day")),
+      el("p", "muted", (spent ? "Uses " + spent + "." : "No leave needed.") + (all.length > 1 ? " " + all.length + " ways to take it:" : "")),
+      opts,
+      el("p", "muted", "Without any leave: " + plural(w.daysOff, "day") + " (" + fmt(w.from) + " → " + fmt(w.to)
+        + (more ? ", and " + plural(more, "more time") : "") + ")"));
+    return a;
+  };
+  const longest = "Longest in " + data.year + ": " + plural(top, "day") + " off in a row";
+  if (!only) {
+    $("summary").textContent = data.year + ": up to " + plural(top, "day") + " off in a row";
+    $("months").replaceChildren(...data.months.map(card));
+  } else {
+    // one month on its own, then the longest breaks of the year below it so they stay in view
+    const m = data.months[only - 1], rest = data.months.filter(x => x.best.daysOff === top && x !== m);
+    $("summary").textContent = m.name + " " + data.year + ": up to " + plural(m.best.daysOff, "day") + " off in a row";
+    $("months").replaceChildren(card(m), el("h3", "wide", m.best.daysOff === top && !rest.length ? m.name + " has the longest break of " + data.year + "."
+      : longest + (m.best.daysOff === top ? ", also in:" : "")), ...rest.map(card));
+  }
   $("results").hidden = false;
 }
 </script>
