@@ -54,6 +54,11 @@
   #months .wide { grid-column: 1 / -1; }
   #months h3 { margin: .75rem 0 0; font-size: 1.1rem; }
   article.wide .opts { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+  .counts { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: .5rem; margin: 0; padding: 0; list-style: none; align-items: start; }
+  .counts li { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: .5rem .7rem; font-size: .85rem; }
+  .counts li.top { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .counts li[aria-current] { background: var(--weekend); }
+  .counts b { display: block; font-size: 1.15rem; }
   .weekend { --c: var(--weekend); } .fixed { --c: var(--fixed); } .optional { --c: var(--optional); }
   .casual { --c: var(--casual); } .sick { --c: var(--sick); }
 </style>
@@ -324,16 +329,21 @@ function render(data) {
         + (more ? ", and " + plural(more, "more time") : "") + ")"));
     return a;
   };
-  const longest = "Longest in " + data.year + ": " + plural(top, "day") + " off in a row";
   if (!only) {
     $("summary").textContent = data.year + ": up to " + plural(top, "day") + " off in a row";
     $("months").replaceChildren(...data.months.map(card));
   } else {
-    // one month on its own, then the longest breaks of the year below it so they stay in view
-    const m = data.months[only - 1], rest = data.months.filter(x => x.best.daysOff === top && x !== m);
+    // one month in full, then just the day count of every month below it so the longest stays in view
+    const m = data.months[only - 1], counts = el("ul", "counts wide");
+    for (const x of data.months) {
+      const li = el("li", x.best.daysOff === top ? "top" : "", x.name);
+      if (x === m) li.setAttribute("aria-current", "true");
+      li.append(el("b", "", plural(x.best.daysOff, "day")));
+      if (x.best.daysOff === top) li.append(el("span", "badge", "Longest"));
+      counts.append(li);
+    }
     $("summary").textContent = m.name + " " + data.year + ": up to " + plural(m.best.daysOff, "day") + " off in a row";
-    $("months").replaceChildren(card(m), el("h3", "wide", m.best.daysOff === top && !rest.length ? m.name + " has the longest break of " + data.year + "."
-      : longest + (m.best.daysOff === top ? ", also in:" : "")), ...rest.map(card));
+    $("months").replaceChildren(card(m), el("h3", "wide", "Every month of " + data.year + " – longest: " + plural(top, "day") + " off in a row"), counts);
   }
   $("results").hidden = false;
 }
